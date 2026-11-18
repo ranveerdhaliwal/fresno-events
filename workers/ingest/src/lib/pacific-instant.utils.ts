@@ -1,15 +1,17 @@
 const PACIFIC = "America/Los_Angeles";
 
+const pacificClock = new Intl.DateTimeFormat("en-CA", {
+  timeZone: PACIFIC,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false
+});
+
 export function getPacificDateTimeParts(instant: Date): { date: string; hour: number; minute: number } {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: PACIFIC,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  }).formatToParts(instant);
+  const parts = pacificClock.formatToParts(instant);
 
   const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "00";
   const year = get("year");
@@ -51,11 +53,16 @@ export function instantFromPacificLocal(dateYmd: string, timeHHmm: string): stri
   }
 
   const [year, month, day] = dateYmd.split("-").map(Number);
-  const base = Date.UTC(year!, month! - 1, day!, 8, 0, 0);
+  const wallTime = Date.UTC(year!, month! - 1, day!, hour, minute);
 
-  // Pacific wall times on dateYmd can be up to ~24h from this UTC anchor (evening events).
-  for (let deltaMs = -26 * 3_600_000; deltaMs <= 26 * 3_600_000; deltaMs += 60_000) {
-    const probe = new Date(base + deltaMs);
+  // Try daylight time first to retain the earlier instant on a repeated fall hour.
+  // Neither offset round-trips during the skipped spring hour.
+  // Before standard time in 1883, Los Angeles used local mean time (UTC−07:52:58).
+  // Our minute-resolution input rounds that offset up to the first matching UTC minute.
+  const offsets = year! <= 1883 ? [420, 473, 480] : [420, 480];
+  for (const offsetMinutes of offsets) {
+    const probe = new Date(wallTime + offsetMinutes * 60_000);
+    if (!Number.isFinite(probe.getTime())) return null;
     const pacific = getPacificDateTimeParts(probe);
     if (pacific.date === dateYmd && pacific.hour === hour && pacific.minute === minute) {
       return probe.toISOString();

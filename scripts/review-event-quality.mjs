@@ -23,17 +23,17 @@ function request(url, database = false, method = 'GET') {
   if (result.status !== 0) throw Error(`Audit request failed (${result.status}); no mutations were sent`);
   return JSON.parse(result.stdout);
 }
-function all(table, select) {
+function all(table, select, status) {
   const rows = [];
   for (let offset = 0; ; offset += 1000) {
-    const query = new URLSearchParams({ select, order: 'id', offset: String(offset), limit: '1000' });
+    const query = new URLSearchParams({ select, status, order: 'id', offset: String(offset), limit: '1000' });
     const batch = request(`${vars.SUPABASE_URL}/rest/v1/${table}?${query}`, true);
     if (!Array.isArray(batch)) throw Error(`Invalid ${table} audit response`);
     rows.push(...batch); if (batch.length < 1000) return rows;
   }
 }
-const candidates = all('event_candidates', 'id,status,normalized_event,matched_event_id,canonical_candidate_id,occurrence_id');
-const events = all('events', 'id,title,start_ts,end_ts,status,source,series_id,occurrence_id,venues(name,address,city,lat,lng)');
+const candidates = all('event_candidates', 'id,status,normalized_event,matched_event_id,canonical_candidate_id,occurrence_id', 'in.(pending_review,needs_changes,awaiting_enrichment)');
+const events = all('events', 'id,title,start_ts,end_ts,status,source,series_id,occurrence_id,venues(name,address,city,lat,lng)', 'eq.scheduled');
 const report = {
   generatedAt: new Date().toISOString(), target: vars.SUPABASE_URL,
   ...inspectEventQuality(candidates, events),
