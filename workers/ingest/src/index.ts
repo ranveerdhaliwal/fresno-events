@@ -30,6 +30,7 @@ export default {
         data: {
           service: "fresno-events-ingest",
           environment: env.APP_ENV ?? "unknown",
+          model_calls_disabled: env.DISABLE_MODEL_CALLS === "true",
           validation_policy: INGEST_VALIDATION_POLICY,
           time: new Date().toISOString(),
           registered_sources: await listRunnableSources(env)
@@ -60,7 +61,7 @@ export default {
       const summaries = await runIngest(env, {
         force,
         dryRun,
-        skipEnrichment: true,
+        skipEnrichment: isVenueTrigger ? skipEnrichment : true,
         signal: req.signal,
         ...(sources ? { sources } : {}),
         ...(venueFilter?.length ? { venueFilter } : {})

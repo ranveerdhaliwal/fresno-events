@@ -1,0 +1,12 @@
+{
+  "key": "ccparent-snow-day",
+  "promoteSource": "ccparentsnowday",
+  "label": "Central California Parent – Clovis Snow Day",
+  "enabled": true,
+  "strategy": "api",
+  "listingUrl": "https://ccparent.com/calendar/",
+  "sourceHostname": "ccparent.com",
+  "eventSource": "scrape:ccparent.com",
+  "ingestLane": "direct",
+  "detailMode": "api_embedded"
+}

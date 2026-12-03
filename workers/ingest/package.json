@@ -15,6 +15,7 @@
     "@fresno-events/shared": "workspace:*",
     "@google/genai": "^2.2.0",
     "cheerio": "^1.0.0",
+    "ical.js": "2.2.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {

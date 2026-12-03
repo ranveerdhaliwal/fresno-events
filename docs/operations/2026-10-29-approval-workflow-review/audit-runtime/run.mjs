@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import {buildReviewQueueAudit} from './queue-audit.mjs';
+const out='/home/ranveer/app/fresno-events/docs/operations/2026-10-29-approval-workflow-review';
+const label=process.argv[2]??'after';
+const rows=JSON.parse(fs.readFileSync(`${out}/${label}-event_candidates.json`));
+const events=JSON.parse(fs.readFileSync(`${out}/${label}-events.json`));
+const map=r=>({id:r.id,title:r.title,startTs:r.start_ts??r.normalized_event.startTs,venueName:r.venue_name??r.normalized_event.venueName,occurrenceId:r.occurrence_id,source:r.source,reviewNotes:r.review_notes,suggestedPriority:r.suggested_priority,sourceEventId:r.source_event_id});
+const audit=buildReviewQueueAudit({primaries:rows.filter(r=>r.status==='pending_review'&&!r.canonical_candidate_id).map(map),linkedDuplicates:rows.filter(r=>r.status==='pending_review'&&r.canonical_candidate_id).map(r=>({id:r.id,title:r.title,canonicalCandidateId:r.canonical_candidate_id})),scheduledEvents:events.filter(e=>e.status==='scheduled').map(e=>({id:e.id,slug:e.slug,sourceEventId:e.source_event_id,title:e.title,startTs:e.start_ts,occurrenceId:e.occurrence_id,venueName:e.venues?.name??e.venues?.[0]?.name??''}))});
+fs.writeFileSync(`${out}/pre-approve-audit-full-${label}.json`,JSON.stringify(audit,null,2));
+console.log(JSON.stringify(audit.summary));
+console.log(JSON.stringify(Object.fromEntries([...new Set(audit.issues.map(i=>i.code))].map(code=>[code,audit.issues.filter(i=>i.code===code).length]))));

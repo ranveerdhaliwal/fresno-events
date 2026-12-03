@@ -1,6 +1,7 @@
 import type { ScraperRun } from "@fresno-events/shared";
 
 import type { IngestEnv } from "@/env";
+import { loadEnabledVenues } from "@/venues/registry";
 import { createVenueIngestRunner } from "@/scrapers/venue-ingest";
 import { run as runTicketmaster } from "@/scrapers/ticketmaster";
 import { run as runVenunite } from "@/scrapers/venunite";
@@ -42,7 +43,7 @@ export const scrapers: RegisteredScraper[] = [
   },
   {
     key: "venue-ingest",
-    label: "Venue ingest (12 repo venue modules)",
+    label: `Venue ingest (${loadEnabledVenues().length} enabled venue modules)`,
     defaultCadenceMinutes: 360,
     schedule: "cron",
     requiredSecrets: ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"],

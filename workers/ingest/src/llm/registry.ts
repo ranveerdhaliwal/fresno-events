@@ -32,6 +32,7 @@ function hasGeminiKey(env: IngestEnv): boolean {
  * 3. Default: workers_ai when AI binding exists, else gemini when key present, else anthropic when key present.
  */
 export function resolveTextProvider(env: IngestEnv, role?: TextProviderRole): TextProviderName | null {
+  if (env.DISABLE_MODEL_CALLS === "true") return null;
   const fromRole = role ? roleSpecificProvider(env, role) : undefined;
   const fromCap = (fromRole && fromRole.length > 0 ? fromRole : env.AI_TEXT_PROVIDER)?.trim();
   const explicit = fromCap ? normalizeProvider(fromCap) : null;
