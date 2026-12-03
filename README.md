@@ -218,7 +218,7 @@ pnpm dev:api            # terminal 2 — for /admin (or pnpm dev)
 | --- | --- |
 | `pnpm ingest:dev` | Start local ingest worker (port 8788) |
 | `pnpm ingest:preflight-all` | Dry-run all enabled venue sources |
-| `pnpm ingest:promote-all` | Real persist — all venue sources |
+| `pnpm ingest:promote-all` | Full collection and quality audit with chat enrichment by default |
 | `pnpm ingest:preflight --source=<key>` | Dry-run one source |
 | `pnpm ingest:promote --source=<key>` | Real persist one source |
 | `pnpm ingest:run` | Lower-level `POST /trigger` (see flags below) |
@@ -244,7 +244,7 @@ For **100+ pending** candidates after promote: `pnpm ingest:enrich --all` (runs 
 
 | `--source=` | Notes |
 | --- | --- |
-| `pnpm ingest:promote-all` | All 12 venue modules — see [VENUE_INGEST.md](docs/VENUE_INGEST.md) |
+| `pnpm ingest:promote-all` | Full manual promotion with chat enrichment. Use `--worker-enrich` for the configured provider. See [INGEST_LOCAL_OPS.md](docs/INGEST_LOCAL_OPS.md) |
 | `ticketmaster` | Needs `TICKETMASTER_API_KEY` |
 | `venunite` | Public API, no key |
 | `strummers`, `save-mart`, … | Venue key (same as module folder) |

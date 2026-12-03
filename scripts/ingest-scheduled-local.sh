@@ -9,6 +9,11 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+case "${INGEST_ENRICHMENT_MODE:-worker}" in
+  chat) export INGEST_PORT="${INGEST_PORT:-18788}" ;;
+  worker) ;;
+  *) echo "Unknown INGEST_ENRICHMENT_MODE" >&2; exit 2 ;;
+esac
 PORT="${INGEST_PORT:-8788}"
 INGEST_PID=""
 SCHEDULED_API_PID=""
@@ -48,7 +53,11 @@ if curl -fsS "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1; then
   echo "[scheduled] Reusing ingest worker on port ${PORT}"
 else
   echo "[scheduled] Starting ingest worker on port ${PORT}"
-  pnpm ingest:dev &
+  worker_flags=()
+  if [[ "${INGEST_ENRICHMENT_MODE:-worker}" == chat ]]; then
+    worker_flags+=(--var DISABLE_MODEL_CALLS:true)
+  fi
+  pnpm --filter @fresno-events/ingest exec wrangler dev --test-scheduled --local --port "$PORT" "${worker_flags[@]}" &
   INGEST_PID=$!
   for _ in $(seq 1 90); do
     if curl -fsS "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1; then
@@ -61,6 +70,18 @@ else
     echo "[scheduled] Ingest worker failed to start on port ${PORT}" >&2
     exit 1
   fi
+fi
+
+# Refuse a reused worker with the opposite billing mode. Older workers do
+# not expose this flag and are eligible only for the worker-provider path.
+if [[ "${INGEST_ENRICHMENT_MODE:-worker}" == worker ]]; then
+  curl -fsS "http://127.0.0.1:${PORT}/health" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{if(JSON.parse(s).data.model_calls_disabled===true)process.exit(1)})' || {
+    echo "Worker enrichment requires a worker with model calls enabled on port $PORT." >&2; exit 1;
+  }
+else
+  curl -fsS "http://127.0.0.1:${PORT}/health" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{if(JSON.parse(s).data.model_calls_disabled!==true)process.exit(1)})' || {
+    echo "Chat mode needs a worker with model calls disabled on port $PORT." >&2; exit 1;
+  }
 fi
 
 run_step() {
@@ -93,7 +114,10 @@ run_promote_step "promote-ticketmaster" "" pnpm ingest:promote --source=ticketma
 run_promote_step "promote-venunite" "" pnpm ingest:promote --source=venunite --no-enrich
 run_promote_step "promote-all" "venue-ingest" pnpm ingest:promote-all --venues-only --no-enrich
 if run_step pnpm ingest:post-promote; then
-  scheduled_record_step "post-promote" "ok" "detail-backfill, enrich, reject-exclusions, addresses"
+  scheduled_record_step "post-promote" "ok" "details, exclusions, addresses; enrichment mode: ${INGEST_ENRICHMENT_MODE:-worker}"
+  if [[ "${INGEST_ENRICHMENT_MODE:-worker}" == chat ]]; then
+    scheduled_record_step "chat-enrichment" "pending" "export, review and import explicit candidate decisions in chat"
+  fi
 else
   scheduled_record_step "post-promote" "failed" ""
   echo "[scheduled] Post-promote incomplete. Continuing maintenance previews and the quality report." >&2

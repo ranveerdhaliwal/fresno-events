@@ -13,6 +13,10 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DRY_RUN="false"
+case "${INGEST_ENRICHMENT_MODE:-worker}" in
+  chat|worker) ;;
+  *) echo "Unknown INGEST_ENRICHMENT_MODE" >&2; exit 2 ;;
+esac
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -52,7 +56,9 @@ fi
 
 run_step bash "$REPO_ROOT/scripts/ingest-detail-backfill.sh" "${DETAIL_ARGS[@]}"
 ENRICH_FAILED=0
-if ! run_step bash "$REPO_ROOT/scripts/ingest-enrich.sh" "${ENRICH_ARGS[@]}"; then
+if [[ "${INGEST_ENRICHMENT_MODE:-worker}" == chat ]]; then
+  echo "Chat enrichment requested. Review and apply the candidate queue in the current chat."
+elif ! run_step bash "$REPO_ROOT/scripts/ingest-enrich.sh" "${ENRICH_ARGS[@]}"; then
   ENRICH_FAILED=1
   echo "Enrichment incomplete. Continuing exclusions and address checks." >&2
 fi
@@ -68,7 +74,7 @@ run_step ingest_wait_for_worker_ready "$PORT"
 run_step bash "$REPO_ROOT/scripts/backfill-venue-addresses.sh" "${ADDRESS_ARGS[@]}"
 
 echo ""
-echo "Post-promote complete (detail-backfill, enrich, reject-exclusions, venue-address backfill)."
+echo "Post-promote maintenance complete. Enrichment mode: ${INGEST_ENRICHMENT_MODE:-worker}."
 if [[ "$ENRICH_FAILED" -eq 1 ]]; then
   echo "Post-promote finished with pending AI enrichment." >&2
   exit 1

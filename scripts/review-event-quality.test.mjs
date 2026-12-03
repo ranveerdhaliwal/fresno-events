@@ -45,3 +45,13 @@ test('checks published durations as well as queued candidate durations', () => {
  const r=inspectEventQuality([], [{ id:'published-inverted',status:'scheduled',title:'Concert',start_ts:'2026-11-10T03:00:00Z',end_ts:'2026-11-10T02:00:00Z',venues:{name:'Theatre',address:'100 Fulton St',lat:36.7378,lng:-119.7871}}]);
  assert.ok(r.issues.some(i=>i.kind==='published'&&i.id==='published-inverted'&&i.code==='end_not_after_start'));
 });
+
+test('groups consecutive tourism dates by source listing across the DST boundary', () => {
+  const starts = ['2026-10-30T02:00Z','2026-10-31T02:00Z','2026-11-01T02:00Z','2026-11-02T03:00Z','2026-11-03T03:00Z','2026-11-07T03:00Z'];
+  const rows = starts.map((startTs,i)=>candidate(String(i),event({source:'api:visitfresnocounty',externalUrl:'https://example.test/preview',startTs})));
+  rows.push(candidate('other-listing',event({source:'api:visitfresnocounty',externalUrl:'https://example.test/tour'})));
+  const ranges = inspectEventQuality(rows,[]).tourismDateRanges;
+  assert.equal(ranges.length,1);
+  assert.equal(ranges[0].first,'2026-10-29');
+  assert.deepEqual(ranges[0].ids,['0','1','2','3','4']);
+});

@@ -87,7 +87,26 @@ Run step 5 after every full promote (re-promote alone does not refresh stale `oc
 
 **Then:** agent audit + summary (see **Cursor review** below) → **user confirms** → `pnpm review:bulk-approve` → `pnpm review:bulk-approve-changes` if `needs_changes` > 0.
 
-### One command (`pnpm ingest:promote-all`)
+### Manual promotion with chat enrichment
+
+`pnpm ingest:promote-all` and `pnpm ingest:promote-all --chat-enrich` run collection, details, exclusions and quality checks with external text models disabled on an isolated local ingest worker. Use `--worker-enrich` to select the configured worker provider for a manual run. The scheduled-local entry point retains its worker default.
+
+Eventbrite coverage comes from configured venues such as Fulton 55 and ticket links in other feeds. The manual run has no citywide Eventbrite search. Its shared detail pass runs once after collection. The separate Eventbrite-specific detail command only revisits known URLs and is outside this flow.
+
+When expanding coverage during a chat run, search the public web for local ticket listings and inspect links already present in Fresno venue, organizer and tourism calendars. A Facebook or Eventbrite link can identify a lead. Verify the performance date, Pacific start and venue against a public organizer or venue source, then compare the slot against published events and candidates before staging it. Keep unmatched or conflicting leads in the [source ledger](research/projects/fresno-event-sources.md). Repeated ticket and Facebook links can refer to a whole series.
+
+For a cloud-dev chat run, build the shared package and use an empty private working directory for the following files. Export after detail backfill completes.
+
+```bash
+pnpm --filter @fresno-events/shared build
+node scripts/chat-enrichment.mjs export "$run_dir/queue.json"
+node scripts/chat-enrichment.mjs check "$run_dir/decisions.json"
+node scripts/chat-enrichment.mjs apply "$run_dir/decisions.json"
+```
+
+Between export and check, read the source fields in chat and prepare a JSON array with one entry per reviewed occurrence. Include the exported `id` and `updated_at`, a supported `category`, `tags` array, integer `priority` from 0 to 5, `confidence` from 0 to 1, and a short evidence-based `reason`. Optional `cleaned_title` corrects a sourced title. Set `ready` to true when an awaiting row has finished enrichment and can enter editorial review. Keep explicit approval, update, rejection and hold recommendations in a separate packet. Compare recurring occurrences by local time, venue, admission and source text before sharing an annotation. Check the post-import quality and pre-approval audit against the exact proposed approval IDs.
+
+### Scheduled-local entry point
 
 Runs the full table above plus the saved event-quality audit, starts ingest + API workers if needed, and writes a **Cursor review manifest** next to the log:
 

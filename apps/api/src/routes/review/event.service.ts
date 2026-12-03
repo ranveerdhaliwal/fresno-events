@@ -1,6 +1,7 @@
 import {
   EVENT_PRIORITY_DEFAULT,
   eventContentSignature,
+  computeOccurrenceFingerprints,
   normalizeVenueStreetAddress,
   parseLineup,
   sanitizeEventTags,
@@ -458,6 +459,7 @@ async function insertApprovedEventWithSlug(
         last_seen_at: now,
         priority,
         occurrence_id: candidate.occurrenceId,
+        occurrence_key: (await computeOccurrenceFingerprints(normalized)).occurrenceKey || null,
         series_id: normalized.seriesId ?? null,
         series_name: normalized.seriesName ?? null,
         lineup: normalized.lineup ?? null,
@@ -528,6 +530,7 @@ export async function patchApprovedEvent(
       hero_image_id: heroImageId ?? existing.hero_image_id,
       priority,
       occurrence_id: candidate.occurrenceId,
+      occurrence_key: (await computeOccurrenceFingerprints(normalized)).occurrenceKey || null,
       map_pin_emoji: normalized.mapPinEmoji ?? null,
       last_seen_at: now,
       updated_at: now

@@ -5,6 +5,42 @@ export function distanceMiles(a, b) {
   const h = Math.sin(dlat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dlng / 2) ** 2;
   return 3958.8 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(Math.max(0, 1 - h)));
 }
+// A tourism date span can represent a booking window instead of daily performances.
+// Report consecutive local dates for editorial verification, including across DST.
+const pacificDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+function tourismDateRanges(rows) {
+  const byListing = new Map();
+  for (const row of rows) {
+    const e = row.normalized_event;
+    if (e?.source !== 'api:visitfresnocounty' || !e.externalUrl || !Number.isFinite(Date.parse(e.startTs))) continue;
+    const key = JSON.stringify([e.externalUrl, e.title, e.venueName]);
+    if (!byListing.has(key)) byListing.set(key, new Map());
+    const days = byListing.get(key);
+    const day = pacificDate.format(new Date(e.startTs));
+    if (!days.has(day)) days.set(day, []);
+    days.get(day).push(row.id);
+  }
+  const ranges = [];
+  for (const [key, days] of byListing) {
+    let span = [];
+    const save = () => {
+      if (span.length < 5) return;
+      const [url, title, venue] = JSON.parse(key);
+      ranges.push({ url, title, venue, first: span[0], last: span.at(-1), days: span.length, ids: span.flatMap(day => days.get(day)) });
+    };
+    for (const day of [...days.keys()].sort()) {
+      if (span.length && Date.parse(day) - Date.parse(span.at(-1)) !== 86_400_000) {
+        save();
+        span = [];
+      }
+      span.push(day);
+    }
+    save();
+  }
+  return ranges;
+}
 export function inspectEventQuality(candidates, events) {
   const pending = candidates.filter(r => ['pending_review', 'needs_changes', 'awaiting_enrichment'].includes(r.status));
   const published = events.filter(r => r.status === 'scheduled');
@@ -54,5 +90,6 @@ export function inspectEventQuality(candidates, events) {
     }
     peers.push(r); byHeadlineVenue.set(key, peers);
   }
-  return { summary: { candidatesScanned: pending.length, publishedScanned: published.length, issues: issues.length, duplicateGroups: duplicateGroups.length, seriesGaps: seriesGaps.length, suspiciousSharedPins: suspiciousSharedPins.length, possibleDoorShowPairs: possibleDoorShowPairs.length }, issues, duplicateGroups, seriesGaps, suspiciousSharedPins, possibleDoorShowPairs };
+  const tourismRanges = tourismDateRanges(pending);
+  return { tourismDateRanges: tourismRanges, summary: { tourismDateRanges: tourismRanges.length, candidatesScanned: pending.length, publishedScanned: published.length, issues: issues.length, duplicateGroups: duplicateGroups.length, seriesGaps: seriesGaps.length, suspiciousSharedPins: suspiciousSharedPins.length, possibleDoorShowPairs: possibleDoorShowPairs.length }, issues, duplicateGroups, seriesGaps, suspiciousSharedPins, possibleDoorShowPairs };
 }

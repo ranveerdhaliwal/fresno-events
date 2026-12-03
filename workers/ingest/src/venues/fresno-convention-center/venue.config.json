@@ -3,12 +3,11 @@
   "promoteSource": "fresnoconventioncenter",
   "label": "Fresno Convention Center",
   "enabled": true,
-  "strategy": "listing_then_detail",
-  "listingUrl": "https://events.fresnoconventioncenter.com/",
+  "strategy": "api",
+  "listingUrl": "https://www.eventsfresno.com/events",
   "sourceHostname": "events.fresnoconventioncenter.com",
-  "listingDiscovery": "plain",
-  "detailMode": "plain_html",
-  "detailUrlCap": 30,
+  "detailMode": "api_embedded",
   "ingestLane": "direct",
-  "minEventsWarn": 2
+  "minEventsWarn": 2,
+  "eventSource": "scrape:events.fresnoconventioncenter.com"
 }

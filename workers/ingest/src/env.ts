@@ -1,4 +1,5 @@
 export interface IngestEnv {
+  DISABLE_MODEL_CALLS?: string;
   APP_ENV?: string;
   USER_AGENT?: string;
   MAX_SOURCES_PER_RUN?: string;

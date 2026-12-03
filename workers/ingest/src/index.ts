@@ -30,6 +30,7 @@ export default {
         data: {
           service: "fresno-events-ingest",
           environment: env.APP_ENV ?? "unknown",
+          model_calls_disabled: env.DISABLE_MODEL_CALLS === "true",
           validation_policy: INGEST_VALIDATION_POLICY,
           time: new Date().toISOString(),
           registered_sources: await listRunnableSources(env)

@@ -44,6 +44,10 @@ const VENUE_RULES: KnownVenueRule[] = [
     venueLat: 36.7519,
     venueLng: -119.8235
   }),
+  rule((k) => /\bselland arena\b/.test(k), "700 M St, Fresno, CA 93721", {
+    venueLat: 36.73295,
+    venueLng: -119.78271
+  }),
   rule((k) => /\bsaroyan\b/.test(k), "730 M St, Fresno, CA 93721", {
     venueLat: 36.7347,
     venueLng: -119.7847

@@ -5,7 +5,7 @@ import type { VenueConfig } from "@/venues/venue.types";
 import { parseConventionListingHtml } from "./convention-listing.utils";
 import configJson from "./venue.config.json";
 
-const config = configJson as VenueConfig;
+const config = { ...configJson, listingUrl: "https://events.fresnoconventioncenter.com/" } as VenueConfig;
 
 const SAMPLE = `
   <div class="c-row">
