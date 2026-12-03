@@ -1,0 +1,12 @@
+{
+  "key": "lgbtq-fresno",
+  "promoteSource": "lgbtqfresno",
+  "label": "LGBTQ Fresno Arts & Crafts Night",
+  "enabled": true,
+  "strategy": "api",
+  "listingUrl": "https://www.lgbtqfresno.com/event/lgbtq-arts-crafts-night/",
+  "sourceHostname": "www.lgbtqfresno.com",
+  "eventSource": "scrape:lgbtqfresno.com",
+  "ingestLane": "direct",
+  "detailMode": "api_embedded"
+}

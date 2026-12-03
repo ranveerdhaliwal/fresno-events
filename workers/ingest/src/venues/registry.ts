@@ -16,12 +16,17 @@ import { config as towerConfig, run as runTower } from "@/venues/tower-theatre/r
 import { config as visitConfig, run as runVisit } from "@/venues/visit-fresno-county/run";
 import { venueConfigSchema, type VenueConfig, type VenueRunContext, type VenueRunResult } from "@/venues/venue.types";
 
+import { config as craftsConfig, run as runCrafts } from "@/venues/lgbtq-fresno/run";
+import { config as snowConfig, run as runSnow } from "@/venues/ccparent-snow-day/run";
+
 type VenueModule = {
   config: VenueConfig;
   run: (env: IngestEnv, ctx: VenueRunContext) => Promise<VenueRunResult>;
 };
 
 const MODULES: VenueModule[] = [
+  { config: venueConfigSchema.parse(craftsConfig), run: runCrafts },
+  { config: venueConfigSchema.parse(snowConfig), run: runSnow },
   { config: venueConfigSchema.parse(libraryConfig), run: runLibrary },
   { config: venueConfigSchema.parse(philharmonicConfig), run: runPhilharmonic },
   { config: venueConfigSchema.parse(artsConfig), run: runArts },

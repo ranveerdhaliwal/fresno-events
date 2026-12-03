@@ -83,3 +83,42 @@ export function timeForDate(starts: string[], date: string) {
     ? local[0]!.hour * 100 + local[0]!.minute
     : undefined;
 }
+
+/** Only a dated ticket button corroborates a specific admission time. */
+export function datedTicketLabels(html: string) {
+  const $ = load(html);
+  return new Set(
+    $("a[href] span")
+      .toArray()
+      .map((el) => $(el).text().trim())
+      .filter((text) => /^Buy tickets for .+ at .+ PT$/.test(text)),
+  );
+}
+
+const ticketDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Los_Angeles",
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+const ticketClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Los_Angeles",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+export function uniqueTicketStart(
+  starts: string[],
+  labels: Set<string> | undefined,
+) {
+  if (starts.length !== 1 || !labels) return;
+  const instant = new Date(starts[0]!);
+  const prefix = "Buy tickets for " + ticketDate.format(instant) + " at ";
+  const dated = [...labels].filter((label) => label.startsWith(prefix));
+  if (
+    dated.length === 1 &&
+    dated[0] === prefix + ticketClock.format(instant) + " PT"
+  )
+    return starts[0];
+}
