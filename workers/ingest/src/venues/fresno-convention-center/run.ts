@@ -1,126 +1,198 @@
-import type { EventSource, NormalizedEvent, ScrapeError } from "@fresno-events/shared";
-
 import type { IngestEnv } from "@/env";
+import { getPacificDateTimeParts } from "@/lib/pacific-instant.utils";
+import { buildFresnoFairApiPayload } from "@/scrapers/fresno-fair-api.utils";
+import type {
+  VenueConfig,
+  VenueRunContext,
+  VenueRunResult,
+} from "@/venues/venue.types";
+import { parseConventionCalendar } from "./convention-calendar.utils";
 import {
-  enrichListingsWithDetails,
-  fetchListingHtml,
-  resolveDetailCap,
-  resolveLlmCap
-} from "@/venues/_shared/listing-detail.utils";
-import type { VenueConfig, VenueRunContext, VenueRunResult } from "@/venues/venue.types";
-
-import { parseConventionListingHtml } from "./convention-listing.utils";
-import { applyConventionVenueLocation } from "./convention-venue-location.utils";
-import { inferConventionCategory } from "./convention-category.utils";
+  datedTicketLabels,
+  uniqueTicketStart,
+  boxOfficeIndex,
+  readBoxOfficeIndex,
+  boxOfficeShowtimes,
+} from "./box-office.utils";
+import {
+  falconsCalendar,
+  readHomeGames,
+  reconcileHomeGame,
+} from "./falcons-calendar";
 import configJson from "./venue.config.json";
 
-const config = configJson as VenueConfig;
+export const config = configJson as VenueConfig;
+const apiUrl = new URL(
+  "/services/eventsservice.asmx/GetEventDaysByList",
+  config.listingUrl,
+).href;
 
-function finalizeConventionEvent(event: NormalizedEvent): NormalizedEvent {
-  const withVenue = applyConventionVenueLocation(event);
-  return {
-    ...withVenue,
-    category: inferConventionCategory(withVenue.title, withVenue.venueName)
-  };
-}
-
-function stubListing(url: string, venueConfig: VenueConfig, scrapeSource: EventSource): NormalizedEvent {
-  const slug = new URL(url).pathname.split("/").filter(Boolean).pop() ?? "event";
-  return {
-    source: scrapeSource,
-    sourceEventId: `venue:${venueConfig.key}:${slug}`,
-    title: slug.replace(/-/g, " "),
-    venueName: venueConfig.label,
-    venueCity: "Fresno",
-    startTs: new Date().toISOString(),
-    externalUrl: url.replace(/\/+$/, ""),
-    category: "community"
-  };
-}
-
-export async function run(env: IngestEnv, ctx: VenueRunContext): Promise<VenueRunResult> {
-  const sourceKey = `venue-ingest:${config.key}`;
-  const errors: ScrapeError[] = [];
-  const scrapeSource = `scrape:${config.sourceHostname?.replace(/^www\./, "") ?? "events.fresnoconventioncenter.com"}` as EventSource;
+export async function run(
+  _env: IngestEnv,
+  ctx: VenueRunContext,
+): Promise<VenueRunResult> {
   const now = new Date();
-
-  let html = "";
-  try {
-    html = await fetchListingHtml(config.listingUrl, ctx.userAgent, ctx.signal);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return {
-      events: [],
-      errors: [{ source: sourceKey, url: config.listingUrl, message, recoverable: true }],
-      listingUrlsFound: 0,
-      detailUrlsVisited: 0,
-      llmCalls: 0,
-      debug: { errors: [message] }
-    };
-  }
-
-  const parsedByUrl = new Map<string, NormalizedEvent>();
-  for (const event of parseConventionListingHtml(html, config, now)) {
-    const url = event.externalUrl?.replace(/\/+$/, "");
-    if (url?.startsWith("http")) {
-      parsedByUrl.set(url, event);
-    }
-  }
-
-  const detailCap = resolveDetailCap(config);
-  // Only fetch listing cards — ignore stray internal links (old show pages still in site HTML).
-  const detailUrls = [...parsedByUrl.keys()].slice(0, detailCap);
-
-  if (ctx.dryRun) {
-    return {
-      events: [...parsedByUrl.values()].map(finalizeConventionEvent),
-      errors,
-      listingUrlsFound: 1,
-      detailUrlsVisited: 0,
-      llmCalls: 0,
-      debug: {
-        listingUrls: [config.listingUrl],
-        fetchUrls: [config.listingUrl],
-        detailUrls,
-        detailUrlsPlanned: detailUrls.length,
-        note: "dry-run — detail pages fetched on promote"
-      }
-    };
-  }
-
-  const listings: NormalizedEvent[] = [];
-  for (const url of detailUrls) {
-    const key = url.replace(/\/+$/, "");
-    listings.push(parsedByUrl.get(key) ?? stubListing(url, config, scrapeSource));
-  }
-
-  const llmState = { count: 0, cap: resolveLlmCap(config) };
-  const enriched = await enrichListingsWithDetails({
-    env,
-    config,
-    listings,
-    detailUrls,
-    userAgent: ctx.userAgent,
-    dryRun: false,
-    llmState,
-    sourceKey,
-    ...(ctx.signal ? { signal: ctx.signal } : {})
+  const start = Date.parse(getPacificDateTimeParts(now).date + "T12:00:00Z");
+  const dates = Array.from({ length: 90 }, (_, i) => {
+    const [year, month, day] = new Date(start + i * 86400000)
+      .toISOString()
+      .slice(0, 10)
+      .split("-");
+    return [month, day, year].join("/");
   });
-
-  return {
-    events: enriched.events.map(finalizeConventionEvent),
-    errors: [...errors, ...enriched.errors],
+  const base = {
     listingUrlsFound: 1,
-    detailUrlsVisited: enriched.detailUrlsVisited,
-    llmCalls: enriched.llmCalls,
-    debug: {
-      listingUrls: [config.listingUrl],
-      fetchUrls: [config.listingUrl, ...detailUrls],
-      detailUrls,
-      detailUrlsPlanned: detailUrls.length,
-      llmCalls: enriched.llmCalls
-    }
+    detailUrlsVisited: 0,
+    llmCalls: 0,
+    debug: { listingUrls: [config.listingUrl], fetchUrls: [apiUrl] },
   };
+  try {
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": ctx.userAgent,
+      },
+      body: JSON.stringify(buildFresnoFairApiPayload(dates.join(","))),
+      ...(ctx.signal ? { signal: ctx.signal } : {}),
+    });
+    if (!response.ok) throw Error(`Calendar HTTP ${response.status}`);
+    const raw = await response.json();
+    const fetchSourcePage = async (url: string) => {
+      base.debug.fetchUrls.push(url);
+      try {
+        const page = await fetch(url, {
+          headers: { "User-Agent": ctx.userAgent },
+          signal: ctx.signal
+            ? AbortSignal.any([ctx.signal, AbortSignal.timeout(10000)])
+            : AbortSignal.timeout(10000),
+        });
+        if (page.ok) return await page.text();
+        console.warn("Convention Center source HTTP", page.status, url);
+      } catch (error) {
+        if (ctx.signal?.aborted) throw error;
+        console.warn("Convention Center source unavailable", url);
+      }
+      return "";
+    };
+    const lookup = readBoxOfficeIndex(await fetchSourcePage(boxOfficeIndex));
+    let result = parseConventionCalendar(raw, now, lookup);
+    const showtimes = new Map<string, string[]>();
+    const labels = new Map<string, Set<string>>();
+    const urls = new Set(result.missingTimes);
+    for (const event of result.events) {
+      if (event.ticketUrl?.startsWith("https://us.atgtickets.com/events/"))
+        urls.add(event.ticketUrl);
+    }
+    // Fetch each show once across all dates. Prioritize listings without a clock.
+    const details = [...urls].slice(0, 18);
+    for (let i = 0; i < details.length; i += 3) {
+      await Promise.all(
+        details.slice(i, i + 3).map(async (url) => {
+          const html = await fetchSourcePage(url);
+          showtimes.set(url, boxOfficeShowtimes(html, url));
+          labels.set(url, datedTicketLabels(html));
+        }),
+      );
+    }
+    result = parseConventionCalendar(raw, now, lookup, showtimes);
+    const held = result.held;
+    const errors = [];
+    let games = new Map<string, string[]>();
+    if (result.events.some((e) => e.title.endsWith(" at Fresno Falcons"))) {
+      const calendar = await fetchSourcePage(falconsCalendar);
+      try {
+        games = readHomeGames(calendar);
+      } catch (error) {
+        errors.push({
+          source: config.key,
+          url: falconsCalendar,
+          message: "Falcons calendar unavailable: " + String(error),
+          recoverable: true,
+        });
+      }
+    }
+    const dayKey = (e: (typeof result.events)[number]) =>
+      e.ticketUrl + "|" + getPacificDateTimeParts(new Date(e.startTs)).date;
+    const perDay = new Map<string, number>();
+    for (const e of result.events)
+      perDay.set(dayKey(e), (perDay.get(dayKey(e)) ?? 0) + 1);
+    const events = result.events.flatMap((event) => {
+      const date = getPacificDateTimeParts(new Date(event.startTs)).date;
+      const game = reconcileHomeGame(event, games);
+      if (!game) {
+        held.push({
+          title: event.title,
+          date,
+          reason: "No unique home game in the Falcons team schedule",
+        });
+        return [];
+      }
+      const times = (showtimes.get(event.ticketUrl ?? "") ?? []).filter(
+        (t) => getPacificDateTimeParts(new Date(t)).date === date,
+      );
+      // Multiple admissions on either side need editorial matching.
+      if (
+        event.ticketUrl &&
+        showtimes.has(event.ticketUrl) &&
+        !showtimes.get(event.ticketUrl)?.length
+      ) {
+        held.push({
+          title: event.title,
+          date,
+          reason: "Box-office performance details unavailable",
+        });
+        return [];
+      }
+      if (times.length && !times.includes(game.startTs)) {
+        const corrected = uniqueTicketStart(
+          times,
+          labels.get(event.ticketUrl ?? ""),
+        );
+        if (corrected && perDay.get(dayKey(event)) === 1) {
+          const { endTs: _oldEnd, ...fields } = game;
+          return Date.parse(corrected) > now.getTime()
+            ? [{ ...fields, startTs: corrected }]
+            : [];
+        }
+        held.push({
+          title: event.title,
+          date,
+          reason: "Box-office showtime differs from the venue calendar",
+        });
+        return [];
+      }
+      return Date.parse(game.startTs) > now.getTime() ? [game] : [];
+    });
+    base.detailUrlsVisited = details.length;
+    console.log(
+      JSON.stringify({
+        event: "convention_calendar_review",
+        emitted: events.length,
+        held,
+      }),
+    );
+    return {
+      ...base,
+      events,
+      errors,
+      debug: {
+        ...base.debug,
+        note: `${held.length} source entries held for room, time or identity review`,
+      },
+    };
+  } catch (error) {
+    return {
+      ...base,
+      events: [],
+      errors: [
+        {
+          source: "venue-ingest:fresno-convention-center",
+          url: apiUrl,
+          message: error instanceof Error ? error.message : String(error),
+          recoverable: true,
+        },
+      ],
+    };
+  }
 }
-
-export { config };

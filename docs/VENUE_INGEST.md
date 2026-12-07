@@ -32,7 +32,7 @@ Lane is derived from `strategy` in code (`venue-lanes.utils.ts`); no extra confi
 |-----|----------|------------------------------|
 | `tower-theatre` | `listing_then_detail` | `scrape:towertheatre.ticketsauce.com` |
 | `save-mart` | `month_windows_then_detail` | `scrape:www.savemartcenter.com` |
-| `fresno-convention-center` | `listing_then_detail` | scrape host |
+| `fresno-convention-center` | Events Fresno dated calendar API, 90 days. Unverified rooms, times and duplicate slots appear in `convention_calendar_review`. | `scrape:events.fresnoconventioncenter.com` (historical source identity) |
 | `chaffee-zoo` | `listing_then_detail` | scrape host |
 | `fulton-55` | `html_parse` (WFEA listing on homepage; Eventbrite ticket URLs) | `scrape:fulton55.com` |
 | `strummers` | `html_parse` (Squarespace eventlist on `/shows`) | `scrape:www.strummersclub.com` |
