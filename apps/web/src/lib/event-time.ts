@@ -147,6 +147,6 @@ export function isTonight(startTs: string, now = new Date()): boolean {
 }
 
 export function isWeekend(date: Date): boolean {
-  const day = date.getDay();
-  return day === 0 || day === 6;
+  const day=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:TIME_ZONE}).format(date);
+ return ["Fri","Sat","Sun"].includes(day);
 }

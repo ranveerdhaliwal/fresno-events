@@ -82,7 +82,7 @@ export function UpcomingEvents() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<SectionFilter>("All");
   const todayIso = toIsoDateLocal(new Date());
-  const now = useMemo(() => new Date(), []);
+  const now = useMemo(() => new Date(), [todayIso, data]);
   const handleSelect = useBrowseEventSelect({
     onSelectInSplit: setSelectedId,
     onOpenEvent: (slug) => {
@@ -180,11 +180,11 @@ export function UpcomingEvents() {
           ) : null}
           {showWeek ? (
             <SectionBlock
-              label="THIS WEEK"
+              label="NEXT 7 DAYS"
               bucket={weekBucket}
               selectedId={selectedId}
               onSelect={handleSelect}
-              dateLabel={sectionDateLabel(weekBucket, "THIS WEEK")}
+              dateLabel={sectionDateLabel(weekBucket, "NEXT 7 DAYS")}
             />
           ) : null}
           {showWeekend ? (

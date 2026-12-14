@@ -1,7 +1,6 @@
 import {
   addDaysToIsoDate,
-  nextSaturdayIso,
-  pacificEndOfDay,
+  resolvePacificDateWindow,
   pacificStartOfDay,
   pacificTodayIso
 } from "@fresno-events/shared";
@@ -18,25 +17,17 @@ export function resolveDatePreset(preset: DatePreset, now = new Date()): DatePre
 
   switch (preset) {
     case "tonight":
-      return { from: now, until: pacificEndOfDay(todayIso) };
+      return { from: now, until: pacificStartOfDay(addDaysToIsoDate(todayIso, 1)) };
     case "tomorrow": {
       const tomorrowIso = addDaysToIsoDate(todayIso, 1);
       return {
         from: pacificStartOfDay(tomorrowIso),
-        until: pacificEndOfDay(tomorrowIso)
+        until: pacificStartOfDay(addDaysToIsoDate(tomorrowIso, 1))
       };
     }
-    case "weekend": {
-      const saturdayIso = nextSaturdayIso(todayIso);
-      const sundayIso = addDaysToIsoDate(saturdayIso, 1);
-      return {
-        from: pacificStartOfDay(saturdayIso),
-        until: pacificEndOfDay(sundayIso)
-      };
-    }
-    case "week": {
-      const weekEndIso = addDaysToIsoDate(todayIso, 6);
-      return { from: now, until: pacificEndOfDay(weekEndIso) };
-    }
+    case "weekend":
+      return resolvePacificDateWindow("thisWeekend", now);
+    case "week":
+      return resolvePacificDateWindow("thisWeek", now);
   }
 }

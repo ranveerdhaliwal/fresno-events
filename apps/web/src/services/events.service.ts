@@ -13,16 +13,9 @@ import {
 } from "@fresno-events/shared";
 
 import { getMockEventBySlug, getMockEventList } from "@/services/events.mock";
-import type {
-  EventDetailResult,
-  EventListResult,
-  HomepageCurationResult
-} from "@/services/events.types";
+import type { EventDetailResult, EventListResult, HomepageCurationResult } from "@/services/events.types";
 
-export async function listDayEvents(
-  isoDate: string,
-  signal?: AbortSignal
-): Promise<EventListResult> {
+export async function listDayEvents(isoDate: string, signal?: AbortSignal): Promise<EventListResult> {
   const from = pacificStartOfDay(isoDate);
   const until = new Date(pacificEndOfDay(isoDate).getTime() + 1);
   return listEvents({ from, until, limit: 100, ...(signal ? { signal } : {}) });
@@ -49,6 +42,7 @@ export async function listWeekEvents(options: {
   return listEvents({
     from: options.from,
     until: options.until,
+    ongoing: true,
     limit: options.limit ?? 50,
     ...(options.signal ? { signal: options.signal } : {})
   });
@@ -64,10 +58,7 @@ export async function listWeekThroughSunday(signal?: AbortSignal): Promise<Event
   });
 }
 
-export async function listSeriesEvents(
-  seriesId: string,
-  signal?: AbortSignal
-): Promise<EventListResult> {
+export async function listSeriesEvents(seriesId: string, signal?: AbortSignal): Promise<EventListResult> {
   const apiUrl = getApiUrl();
   if (!apiUrl) {
     return createMockResult({});
@@ -174,10 +165,7 @@ export async function getVenueDetail(slug: string, signal?: AbortSignal) {
   return payload.data;
 }
 
-export async function getEventDetail(
-  slug: string,
-  signal?: AbortSignal
-): Promise<EventDetailResult> {
+export async function getEventDetail(slug: string, signal?: AbortSignal): Promise<EventDetailResult> {
   const apiUrl = getApiUrl();
 
   if (!apiUrl) {
@@ -254,15 +242,13 @@ export async function getHomepageCuration(signal?: AbortSignal): Promise<Homepag
       throw error;
     }
 
-    console.warn(
-      "Falling back to mock homepage curation because the Events API is unavailable.",
-      error
-    );
+    console.warn("Falling back to mock homepage curation because the Events API is unavailable.", error);
     return createMockHomepageResult(signal);
   }
 }
 
 async function listEvents(options: {
+  ongoing?: boolean;
   from?: Date;
   until?: Date;
   limit: number;
@@ -274,43 +260,32 @@ async function listEvents(options: {
     return createMockResult(options);
   }
 
-  try {
-    const url = new URL("/events", apiUrl);
-    url.searchParams.set("limit", String(options.limit));
+  const url = new URL("/events", apiUrl);
+  url.searchParams.set("limit", String(Math.min(50, options.limit)));
 
-    if (options.from) {
-      url.searchParams.set("from", options.from.toISOString());
-    }
+  if (options.ongoing) url.searchParams.set("ongoing", "true");
+  if (options.from) {
+    url.searchParams.set("from", options.from.toISOString());
+  }
 
-    if (options.until) {
-      url.searchParams.set("until", options.until.toISOString());
-    }
+  if (options.until) {
+    url.searchParams.set("until", options.until.toISOString());
+  }
 
-    const response = await fetch(url, createRequestInit(options.signal));
-
-    if (!response.ok) {
-      throw new Error(`Events API responded with ${response.status}`);
-    }
-
+  const items = new Map<string, EventListItem>();
+  let previous = 0;
+  for (;;) {
+    const response = await fetch(new URL(url), createRequestInit(options.signal));
+    if (!response.ok) throw new Error("Events API responded with " + response.status);
     const payload = (await response.json()) as ApiResponse<EventListResponse>;
-
-    if (!payload.ok) {
-      throw new Error(payload.error.message);
-    }
-
-    return {
-      items: payload.data.items,
-      nextCursor: payload.data.nextCursor,
-      source: "api",
-      generatedAt: payload.data.generatedAt
-    };
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw error;
-    }
-
-    console.warn("Falling back to mock events because the Events API is unavailable.", error);
-    return createMockResult(options);
+    if (!payload.ok) throw new Error(payload.error.message);
+    const { nextCursor, generatedAt } = payload.data;
+    for (const item of payload.data.items) items.set(item.event.id, item);
+    if (!nextCursor) return { items: [...items.values()], nextCursor: null, source: "api", generatedAt };
+    const offset = Number(nextCursor);
+    if (!Number.isSafeInteger(offset) || offset <= previous) throw new Error("Invalid event page cursor");
+    previous = offset;
+    url.searchParams.set("cursor", nextCursor);
   }
 }
 
@@ -400,9 +375,7 @@ function createMockDetailResult(slug: string): EventDetailResult {
       relatedEvents: getMockEventList()
         .filter((related) => related.event.id !== item.event.id)
         .slice(0, 3)
-        .map(({ event, venue, heroImage }) =>
-          heroImage ? { event, venue, heroImage } : { event, venue }
-        )
+        .map(({ event, venue, heroImage }) => (heroImage ? { event, venue, heroImage } : { event, venue }))
     },
     item,
     source: "mock",

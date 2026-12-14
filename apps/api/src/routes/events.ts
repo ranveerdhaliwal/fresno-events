@@ -73,12 +73,12 @@ export const eventsRoute = new Hono<{ Bindings: Env }>()
     const until = parseOptionalDate(c.req.query("until"));
     const maxPriority = parseMaxPriority(c.req.query("maxPriority"));
     const seriesId = parseSeriesId(c.req.query("series_id"));
-    const seriesOffset = seriesId ? parseSeriesCursor(c.req.query("cursor")) : 0;
+    const seriesOffset = parseSeriesCursor(c.req.query("cursor"));
     const bounds = parseBounds(c.req.query("bounds"));
     const requireCoords = parseRequireCoords(c.req.query("require_coords"));
 
     if (seriesOffset === null) {
-      return fail(c, "invalid_cursor", "The series cursor must be a valid non-negative offset.", 400);
+      return fail(c, "invalid_cursor", "The cursor must be a valid non-negative offset.", 400);
     }
 
     if (!from) {
@@ -103,9 +103,10 @@ export const eventsRoute = new Hono<{ Bindings: Env }>()
         await listEventsFromSupabase(c.env, {
           from,
           limit,
+          includeOngoing: !seriesId && c.req.query("ongoing") === "true",
           ...(until ? { until } : {}),
           ...(maxPriority !== undefined ? { maxPriority } : {}),
-          ...(seriesId ? { seriesId, seriesOffset } : {}),
+          ...(seriesId ? { seriesId, seriesOffset } : {offset: seriesOffset}),
           ...(requireCoords ? { requireCoords } : {}),
           ...(bounds ? { bounds } : {})
         })

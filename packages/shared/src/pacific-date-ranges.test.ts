@@ -22,8 +22,12 @@ describe("pacific-date-ranges", () => {
     expect(pacificStartOfDay(date).toISOString()).toBe(expected);
   });
   it("covers 23-hour and 25-hour daylight-saving days", () => {
-    expect(pacificEndOfDay("2026-03-08").getTime() + 1 - pacificStartOfDay("2026-03-08").getTime()).toBe(23 * 3600000);
-    expect(pacificEndOfDay("2026-11-01").getTime() + 1 - pacificStartOfDay("2026-11-01").getTime()).toBe(25 * 3600000);
+    expect(pacificEndOfDay("2026-03-08").getTime() + 1 - pacificStartOfDay("2026-03-08").getTime()).toBe(
+      23 * 3600000
+    );
+    expect(pacificEndOfDay("2026-11-01").getTime() + 1 - pacificStartOfDay("2026-11-01").getTime()).toBe(
+      25 * 3600000
+    );
   });
   it("includes the last Pacific evening of November across the UTC month boundary", () => {
     const bounds = pacificMonthBounds(2026, 11);
@@ -36,11 +40,7 @@ describe("pacific-date-ranges", () => {
   });
 
   it("lists days through Sunday", () => {
-    expect(daysFromIsoThroughSunday("2026-06-05")).toEqual([
-      "2026-06-05",
-      "2026-06-06",
-      "2026-06-07"
-    ]);
+    expect(daysFromIsoThroughSunday("2026-06-05")).toEqual(["2026-06-05", "2026-06-06", "2026-06-07"]);
   });
 
   it("adds days across month boundary", () => {
@@ -74,4 +74,16 @@ describe("pacific-date-ranges", () => {
     expect(window.untilIso).toBe("2026-06-07");
     expect(window.from.getTime()).toBeLessThan(now.getTime());
   });
+});
+
+it.each([
+  ["2026-12-20T23:00Z", "2026-12-18", "2026-12-20", 72],
+  ["2026-12-21T08:00Z", "2026-12-25", "2026-12-27", 72],
+  ["2026-12-31T20:00Z", "2027-01-01", "2027-01-03", 72],
+  ["2026-03-08T17:00Z", "2026-03-06", "2026-03-08", 71],
+  ["2026-11-01T19:00Z", "2026-10-30", "2026-11-01", 73]
+] as const)("keeps the Pacific Friday through Sunday at %s", (now, first, last, hours) => {
+  const range = resolvePacificDateWindow("thisWeekend", new Date(now));
+  expect([range.fromIso, range.untilIso]).toEqual([first, last]);
+  expect((+range.until - +range.from) / 3600000).toBe(hours);
 });

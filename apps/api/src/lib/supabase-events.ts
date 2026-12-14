@@ -49,6 +49,7 @@ export async function listEventsFromSupabase(
     limit: number;
     maxPriority?: number;
     seriesId?: string;
+    includeOngoing?: boolean;
     seriesOffset?: number;
     offset?: number;
     requireCoords?: boolean;
@@ -60,7 +61,7 @@ export async function listEventsFromSupabase(
     status: `in.(${scheduledStatuses.join(",")})`,
     start_ts: `gte.${options.from.toISOString()}`,
     order: "priority.asc,start_ts.asc,id.asc",
-    limit: String(options.limit)
+    limit: String(options.limit + 1)
   };
 
   if (options.maxPriority !== undefined) {
@@ -81,19 +82,23 @@ export async function listEventsFromSupabase(
 
   const params = createEventParams(filters);
 
+  if (options.includeOngoing) {
+    const since = options.from.toISOString();
+    params.delete("start_ts");
+    params.set("or", `(start_ts.gte.${since},end_ts.gt.${since})`);
+  }
   if (options.until) {
-    params.set("start_ts", `gte.${options.from.toISOString()}`);
     params.append("start_ts", `lt.${options.until.toISOString()}`);
   }
 
   const rows = await fetchEventRows(url, key, params);
-  const mapped = (options.seriesId ? rows.slice(0, options.limit) : rows).map(mapEventRow);
+  const mapped = rows.slice(0, options.limit).map(mapEventRow);
   const { items, omittedNoCoords } = filterMapEvents(mapped, options);
 
   return {
     items,
-    nextCursor: options.seriesId && rows.length > options.limit
-      ? String((options.seriesOffset ?? 0) + options.limit)
+    nextCursor: rows.length > options.limit
+      ? String((options.seriesOffset ?? options.offset ?? 0) + options.limit)
       : null,
     generatedAt: new Date().toISOString(),
     ...(omittedNoCoords > 0 ? { meta: { omittedNoCoords } } : {})
