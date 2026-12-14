@@ -1,3 +1,4 @@
+import { SaveButton } from "@/features/discovery/SaveButton";
 import { Link } from "@tanstack/react-router";
 
 import { Button } from "@/components/Button/Button";
@@ -108,9 +109,15 @@ export function UpcomingDetailPanel({ event }: UpcomingDetailPanelProps) {
         </dl>
 
         <div className={styles.actions}>
-          <Button to="/event/$slug" params={{ slug: event.slug }} variant="cta" className={styles.detailsButton}>
+          <Button
+            to="/event/$slug"
+            params={{ slug: event.slug }}
+            variant="cta"
+            className={styles.detailsButton}
+          >
             VIEW DETAILS
           </Button>
+          <SaveButton event={event} />
         </div>
       </div>
     </div>

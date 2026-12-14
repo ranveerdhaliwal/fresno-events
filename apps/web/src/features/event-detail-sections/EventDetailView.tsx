@@ -1,3 +1,4 @@
+import { eventImage } from "@/lib/event-image";
 import { SaveActions } from "@/features/discovery/SavedPage";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
@@ -40,7 +41,7 @@ export function EventDetailView({ data }: { data: EventDetailResult }) {
   const { detail } = data;
   const { event, venue, heroImage } = detail;
   const paletteKey = paletteKeyForCategory(event.category, event.id);
-  const imageUrl = resolveMediaUrl(heroImage?.cdnUrl ?? null);
+  const imageUrl = resolveMediaUrl(eventImage(event, heroImage?.cdnUrl));
   const tagline = deriveTagline(event);
   const publicTags = resolvePublicEventTags({ tags: event.tags, subcategories: event.subcategories });
   const dayIso = toIsoDateLocal(new Date(event.startTs));

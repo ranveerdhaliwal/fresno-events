@@ -50,11 +50,12 @@ describe("UpcomingEvents", () => {
   it("renders upcoming events section", async () => {
     await renderWithSiteRouter(<UpcomingEvents />);
     expect(screen.getByTestId("upcoming-events")).toBeInTheDocument();
+    expect(screen.getAllByTestId("event-card-" + sample.event.slug)).toHaveLength(1);
   });
 
   it("renders a single mustard view-all calendar button with the current month", async () => {
     await renderWithSiteRouter(<UpcomingEvents />);
     const month = formatMonthLong(new Date());
-    expect(screen.getAllByRole("link", { name: `View Events all in ${month} →` })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: `View all events in ${month} →` })).toHaveLength(1);
   });
 });

@@ -1,4 +1,4 @@
-import {WeekendLink} from "@/features/discovery/WeekendLink";
+import { WeekendLink } from "@/features/discovery/WeekendLink";
 import { PageChrome } from "@/components/PageChrome";
 import { Text } from "@/components/Text";
 import { AdSlot } from "@/components/AdSlot";
@@ -19,11 +19,11 @@ export function HomePage() {
         <Text variant="header1" tone="onPage" stroke="onDark" className={styles.pageTitle}>
           Events in Fresno &amp; the Central Valley
         </Text>
-        <WeekendLink/>
         <FeaturedEvents />
         <AdSlot variant="banner-wide" />
         <TodayStrip />
-        <section className={styles.upcomingSection}>
+        <WeekendLink />
+        <section id="upcoming" className={styles.upcomingSection}>
           <UpcomingEvents />
           <AdSlot variant="banner-footer" />
         </section>

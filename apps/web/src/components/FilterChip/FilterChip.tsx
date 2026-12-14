@@ -22,6 +22,7 @@ export function FilterChip({
   return (
     <button
       type={type}
+      aria-pressed={active}
       className={cn(styles.chip, active && styles.chipActive, className)}
       onClick={onClick}
     >

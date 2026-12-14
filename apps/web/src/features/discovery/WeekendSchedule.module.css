@@ -1,0 +1,86 @@
+.schedule {
+  color: var(--text-on-page);
+  overflow-wrap: anywhere;
+}
+.heading,
+.actions,
+.refine,
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.heading {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.heading strong {
+  font-size: 18px;
+}
+.actions {
+  gap: 18px;
+}
+.actions button,
+.reset {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.refine select {
+  font: inherit;
+  font-size: 15px;
+  border: var(--border-card);
+  border-radius: 6px;
+  color: var(--text-primary);
+  background: var(--surface-card);
+  min-width: 0;
+  padding: 4px 8px;
+}
+.schedule button,
+.refine select {
+  min-height: 38px;
+}
+.days {
+  margin-bottom: 10px;
+}
+.refine {
+  margin-bottom: 18px;
+}
+.list {
+  min-width: 0;
+}
+.list section,
+.list details {
+  margin-bottom: 24px;
+}
+.list summary {
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .days {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .days button {
+    padding: 5px 2px;
+  }
+  .refine select {
+    flex: 1 0 45%;
+    width: 45%;
+  }
+  .heading {
+    gap: 0;
+  }
+  .schedule button,
+  .refine select {
+    min-height: 42px;
+  }
+}

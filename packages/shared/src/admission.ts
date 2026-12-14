@@ -5,7 +5,10 @@ type Evidence = Pick<
 > & { priceNotes?: string };
 
 export function admission(event: Evidence) {
-  const text = [event.priceNotes, event.descriptionText].filter(Boolean).join(" ");
+  const text = [event.priceNotes, event.descriptionText]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\bno (?:minimum )?purchase (?:is )?required\b/gi, "");
   if (
     /\b(?:purchase (?:is )?required|required purchase|minimum (?:purchase|spend)|(?:drink|item) minimum|with (?:a )?purchase|must purchase)\b/i.test(
       text

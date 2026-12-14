@@ -18,3 +18,7 @@
     padding: 16px var(--page-gutter) 0;
   }
 }
+
+.upcomingSection {
+  scroll-margin-top: calc(var(--mobile-chrome-height, 0px) + 14px);
+}

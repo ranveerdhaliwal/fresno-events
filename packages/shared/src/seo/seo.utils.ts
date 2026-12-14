@@ -323,16 +323,18 @@ export function buildVenueJsonLd(
 }
 
 function buildEventOffer(
-  event: Pick<Event, "isFree" | "priceMin" | "priceMax" | "currency" | "ticketUrl" | "externalUrl">,
+  event: Pick<Event, "status" | "isFree" | "priceMin" | "priceMax" | "currency" | "ticketUrl" | "externalUrl">,
   eventUrl: string
 ): Record<string, unknown> | null {
+  if(event.status!=="scheduled"&&event.status!=="sold_out")return null;
+ const availability=event.status==="sold_out"?"https://schema.org/SoldOut":"https://schema.org/InStock";
   const purchaseUrl = event.ticketUrl ?? event.externalUrl ?? eventUrl;
   if (confirmedFree(event)) {
     return {
       "@type": "Offer",
       price: 0,
       priceCurrency: event.currency || "USD",
-      availability: "https://schema.org/InStock",
+      availability,
       url: purchaseUrl
     };
   }
@@ -350,7 +352,7 @@ function buildEventOffer(
     "@type": "Offer",
     price,
     priceCurrency: event.currency || "USD",
-    availability: "https://schema.org/InStock",
+    availability,
     url: purchaseUrl
   };
 }

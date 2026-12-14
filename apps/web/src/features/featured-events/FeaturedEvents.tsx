@@ -1,3 +1,7 @@
+import { Link } from "@tanstack/react-router";
+import { Bookmark } from "lucide-react";
+import { SaveButton } from "@/features/discovery/SaveButton";
+import { useSaved } from "@/features/discovery/useSaved";
 import { FeatureCard } from "@/components/FeatureCard";
 import { PopularList } from "@/components/PopularList";
 import { SectionTitle } from "@/components/SectionTitle";
@@ -12,6 +16,7 @@ import styles from "./FeaturedEvents.module.css";
 export function FeaturedEvents() {
   const { viewModel, isLoading } = useHomepageCuration();
   const isMobile = useIsMobile();
+  const { items } = useSaved();
 
   if (isLoading) {
     return <FeaturedEventsSkeleton />;
@@ -27,6 +32,15 @@ export function FeaturedEvents() {
         <SectionTitle script="what's" size="md" scriptJoin="tight">
           HAPPENING
         </SectionTitle>
+        <Link
+          to="/saved"
+          className={styles.saved}
+          aria-label={items.length ? "Saved (" + items.length + ")" : "Saved"}
+        >
+          <Bookmark aria-hidden size={17} />
+          <span>Saved</span>
+          {items.length > 0 && items.length}
+        </Link>
       </div>
 
       <div className={styles.layout}>
@@ -35,6 +49,7 @@ export function FeaturedEvents() {
             {heroes.map((card) => (
               <div key={card.id} className={styles.cardWrap}>
                 <FeatureCard card={card} variant="hero" />
+                <SaveButton overlay event={card} />
                 <AdminEditLink eventId={card.id} className={styles.adminEdit} />
               </div>
             ))}
@@ -43,6 +58,7 @@ export function FeaturedEvents() {
             {small.map((card) => (
               <div key={card.id} className={styles.cardWrap}>
                 <FeatureCard card={card} variant="small" />
+                <SaveButton overlay event={card} />
                 <AdminEditLink eventId={card.id} className={styles.adminEdit} />
               </div>
             ))}

@@ -676,7 +676,6 @@ export async function listSitemapEntries(env: Env): Promise<SitemapEntry[]> {
     [`${SITEMAP_SITE_ORIGIN}/privacy`, today]
   ]);
 
-  entries.set(SITEMAP_SITE_ORIGIN+"/this-weekend",today);
   entries.set(SITEMAP_SITE_ORIGIN+"/free",today);
   if(Date.now()<Date.parse("2027-01-04T08:00:00Z"))entries.set(SITEMAP_SITE_ORIGIN+"/guide/lights",today);
   const { url, key } = getSupabaseConfig(env);

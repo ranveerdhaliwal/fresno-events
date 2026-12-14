@@ -5,6 +5,7 @@ export type FeaturedBadge = "tonight" | "weekend" | "default";
 export type RowPriority = 0 | 1 | 2 | 3 | 4 | 5;
 
 export interface EventRowViewModel {
+  startTs?: string;
   id: string;
   slug: string;
   title: string;
@@ -40,6 +41,7 @@ export interface EventRowViewModel {
 }
 
 export interface FeatureCardViewModel {
+  startTs?: string;
   id: string;
   slug: string;
   title: string;

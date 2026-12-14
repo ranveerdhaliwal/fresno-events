@@ -73,14 +73,14 @@ describe("seo.utils", () => {
     expect(tags.image).toBe("https://cdn.example.com/poster.jpg");
   });
 
-  it("builds event JSON-LD with offer and location", () => {
+  it.each(["scheduled","sold_out","postponed"] as const)("builds event JSON-LD for %s", (status) => {
     const jsonLd = buildEventJsonLd({
       event: {
         title: "Jazz Night",
         descriptionText: "Live horns.",
         startTs: "2026-08-01T19:00:00-07:00",
         endTs: "2026-08-01T22:00:00-07:00",
-        status: "scheduled",
+        status,
         category: "music",
         slug: "jazz-night-2026-08-01-1900",
         isFree: false,
@@ -102,6 +102,7 @@ describe("seo.utils", () => {
 
     expect(jsonLd["@type"]).toBe("MusicEvent");
     expect(jsonLd.url).toBe("https://whatupfresno.com/event/jazz-night-2026-08-01-1900");
-    expect(jsonLd.offers).toMatchObject({ price: 25, priceCurrency: "USD" });
+    if (status==="postponed") expect(jsonLd.offers).toBeUndefined();
+    else expect(jsonLd.offers).toMatchObject({ price: 25, priceCurrency: "USD",availability:status==="sold_out"?"https://schema.org/SoldOut":"https://schema.org/InStock" });
   });
 });

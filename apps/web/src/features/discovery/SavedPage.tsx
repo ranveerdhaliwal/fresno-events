@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { canonicalUrl } from "@fresno-events/shared";
@@ -6,28 +6,9 @@ import { PageChrome } from "@/components/PageChrome";
 import { useSeoHead } from "@/lib/seo/useSeoHead";
 import { buildNoIndexSeo } from "@/lib/seo/page-seo";
 import { formatPacificDateTimeLabel } from "@/lib/pacific-time";
-import { checkSaved, draft, readSaved, storeSaved, type Saved } from "./saved";
+import { checkSaved, draft, type Saved } from "./saved";
+import { useSaved } from "./useSaved";
 import styles from "./Discovery.module.css";
-
-function useSaved() {
-  const [items, setItems] = useState(readSaved);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    const sync = () => setItems(readSaved());
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
-  function save(next: Saved[]) {
-    try {
-      storeSaved(next);
-      setItems(next);
-      setError("");
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }
-  return { items, save, error };
-}
 
 export function SaveActions({ event }: { event: Saved }) {
   const { items, save, error } = useSaved();

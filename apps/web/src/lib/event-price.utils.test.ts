@@ -17,6 +17,8 @@ describe("event-price.utils", () => {
     const zero={priceMin:0,priceMax:0,isFree:true};
     expect(eventIsFree(zero)).toBe(false);
     expect(eventIsFree({...base,...zero})).toBe(true);
+    expect(eventIsFree({...base,...zero,descriptionText:"No purchase is required."})).toBe(true);
+    expect(eventIsFree({...base,...zero,descriptionText:"No purchase required to enter. Two drink minimum."})).toBe(false);
     expect(eventIsFree({...base,...zero,isFree:false})).toBe(false);
     expect(eventIsFree({...base,...zero,priceMax:5})).toBe(false);
     expect(formatDetailPrice({...base,...zero,priceNotes:"Two drink minimum"})).toBe("Purchase required");

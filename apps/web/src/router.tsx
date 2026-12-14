@@ -1,8 +1,8 @@
-import {SavedPage} from "@/features/discovery/SavedPage";
+import { SavedPage } from "@/features/discovery/SavedPage";
 import { createRootRoute, createRoute, createRouter, redirect, useSearch } from "@tanstack/react-router";
 
 import { RootLayout } from "@/components/RootLayout";
-import { WeekendPage, weekendSearch } from "@/features/discovery/WeekendPage";
+import { homeSearch, weekendSearch } from "@/features/discovery/WeekendPage";
 import { EventMapPage } from "@/features/event-map/EventMapPage";
 import { SearchPage } from "@/features/search/SearchPage";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
@@ -28,6 +28,7 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
+  validateSearch: homeSearch,
   component: HomePage
 });
 
@@ -78,8 +79,10 @@ const lightsRoute = createRoute({
 const weekendRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/this-weekend",
-  component: WeekendPage,
-  validateSearch: weekendSearch
+  validateSearch: weekendSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: "/", search: { ...search, scope: "weekend" }, hash: "upcoming", replace: true });
+  }
 });
 
 const mapRoute = createRoute({
@@ -130,7 +133,8 @@ const searchRoute = createRoute({
 
 const savedRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/saved",component: SavedPage
+  path: "/saved",
+  component: SavedPage
 });
 
 const settingsRoute = createRoute({

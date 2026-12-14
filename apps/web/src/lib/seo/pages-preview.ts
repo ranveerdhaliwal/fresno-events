@@ -79,7 +79,7 @@ export async function servePreview({ request, env }: Context) {
     const signal = AbortSignal.timeout(3500);
     const response = await fetch(endpoint, { signal });
     if (event && response.status === 404)
-      return send('<h1>Event not found</h1><a href="/this-weekend">This weekend</a>', 404);
+      return send('<h1>Event not found</h1><a href="/?scope=weekend#upcoming">This weekend</a>', 404);
     if (!response.ok) return send(html);
     const payload = await response.json();
     if (!payload.ok) return send(html);
@@ -95,7 +95,7 @@ export async function servePreview({ request, env }: Context) {
             escape(formatPacificDateTimeLabel(item.startTs)) +
             " · " +
             escape(venue.name) +
-            '</p><a href="/this-weekend">This weekend</a>'
+            '</p><a href="/?scope=weekend#upcoming">This weekend</a>'
         )
       );
     }
@@ -129,7 +129,7 @@ export async function servePreview({ request, env }: Context) {
         (window.archive ? "<p>Archive · 2026 season</p>" : "") +
           "<ul>" +
           links +
-          '</ul><a href="/this-weekend">This weekend</a>'
+          '</ul><a href="/?scope=weekend#upcoming">This weekend</a>'
       )
     );
   } catch {
