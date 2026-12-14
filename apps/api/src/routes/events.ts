@@ -1,3 +1,4 @@
+import {planIds,resolvePlan} from "@/lib/plan-events";
 import { Hono } from "hono";
 
 import type {
@@ -120,6 +121,13 @@ export const eventsRoute = new Hono<{ Bindings: Env }>()
 
       return fail(c, "events_unavailable", "The event listing could not be loaded.", 502);
     }
+  })
+  .get("/plan/status",async c=>{
+    c.header("Cache-Control","private, no-store");
+    const ids=planIds(c.req.query("ids"));
+    if(!ids)return fail(c,"invalid_ids","Choose between 1 and 40 event IDs.",400);
+    try{return ok(c,await resolvePlan(c.env,ids))}
+    catch{return fail(c,"plan_unavailable","Saved dates could not be checked.",502)}
   })
   .get("/:slug", async (c) => {
     try {

@@ -1,3 +1,4 @@
+import {SavedPage} from "@/features/discovery/SavedPage";
 import { createRootRoute, createRoute, createRouter, redirect, useSearch } from "@tanstack/react-router";
 
 import { RootLayout } from "@/components/RootLayout";
@@ -129,15 +130,7 @@ const searchRoute = createRoute({
 
 const savedRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/saved",
-  component: () => (
-    <PlaceholderPage
-      eyebrow="Saved"
-      title="Your Fresno calendar."
-      description="Saved events start device-local for anonymous users and later sync with Supabase Auth accounts."
-      canonicalPath="/saved"
-    />
-  )
+  path: "/saved",component: SavedPage
 });
 
 const settingsRoute = createRoute({

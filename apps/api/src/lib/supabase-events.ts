@@ -255,6 +255,17 @@ export async function getVenueFromSupabase(env: Env, slug: string): Promise<Venu
   };
 }
 
+/** Public plan resolution deliberately excludes internal notes and hidden listings. */
+export async function planRows(env:Env,ids:string[]){
+ if(!ids.length)return [];
+ const {url,key}=getSupabaseConfig(env);
+ return fetchEventRows(url,key,new URLSearchParams({
+  select:"id,status,slug,start_ts,title,source_refs",
+  id:"in.("+ids.join(",")+")",status:"in.(scheduled,postponed,sold_out,cancelled,inferred_cancelled,superseded)",
+  limit:String(ids.length)
+ }));
+}
+
 export async function listEventsByIds(env: Env, ids: string[]): Promise<EventListItem[]> {
   if (ids.length === 0) {
     return [];
