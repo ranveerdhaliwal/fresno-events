@@ -72,6 +72,7 @@ export const eventsRoute = new Hono<{ Bindings: Env }>()
     const from = parseFrom(c.req.query("from"));
     const until = parseOptionalDate(c.req.query("until"));
     const maxPriority = parseMaxPriority(c.req.query("maxPriority"));
+    const guide=c.req.query("guide");
     const seriesId = parseSeriesId(c.req.query("series_id"));
     const seriesOffset = parseSeriesCursor(c.req.query("cursor"));
     const bounds = parseBounds(c.req.query("bounds"));
@@ -103,6 +104,7 @@ export const eventsRoute = new Hono<{ Bindings: Env }>()
         await listEventsFromSupabase(c.env, {
           from,
           limit,
+          ...(!seriesId && (guide==="free"||guide==="lights") ? {guide} : {}),
           includeOngoing: !seriesId && c.req.query("ongoing") === "true",
           ...(until ? { until } : {}),
           ...(maxPriority !== undefined ? { maxPriority } : {}),

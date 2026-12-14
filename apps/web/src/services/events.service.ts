@@ -37,12 +37,14 @@ export async function listWeekEvents(options: {
   from: Date;
   until: Date;
   signal?: AbortSignal;
+  guide?: "lights" | "free";
   limit?: number;
 }): Promise<EventListResult> {
   return listEvents({
     from: options.from,
     until: options.until,
     ongoing: true,
+    ...(options.guide ? {guide:options.guide}:{}),
     limit: options.limit ?? 50,
     ...(options.signal ? { signal: options.signal } : {})
   });
@@ -248,6 +250,7 @@ export async function getHomepageCuration(signal?: AbortSignal): Promise<Homepag
 }
 
 async function listEvents(options: {
+  guide?: "lights" | "free";
   ongoing?: boolean;
   from?: Date;
   until?: Date;
@@ -263,6 +266,7 @@ async function listEvents(options: {
   const url = new URL("/events", apiUrl);
   url.searchParams.set("limit", String(Math.min(50, options.limit)));
 
+  if(options.guide)url.searchParams.set("guide",options.guide);
   if (options.ongoing) url.searchParams.set("ongoing", "true");
   if (options.from) {
     url.searchParams.set("from", options.from.toISOString());

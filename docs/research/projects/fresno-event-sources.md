@@ -206,3 +206,8 @@ Received and reviewed the following December 14 organizer sources for event timi
 | https://heyfresno.com/events.json | Reviewed machine-readable discovery source. Same SHA-256 as above, ETag "a5e1de48b0a1094b529ac1dd84974d4b". | Tested read-only comparison twice against cloud dev, including moved dates and prior holds. Adopted for review only. No automatic changes or media ingestion. |
 
 Cloud-dev readback verified 25 distinct scheduled IDs from 21 reviewed leads, candidate approvals, Pacific instants and pin values. Pre-approve audit returned zero errors and warnings. None of these IDs appeared in the separate duplicate, pin or series findings. The wider quality report still needs normal editorial triage. Baseline revision 451f07f29e95896fef4311e29ddabf5b8d4010e3. Advisory reports record the feed hash and fetch time. Run scripts/discovery-coverage.test.mjs with the Node test runner when updating the comparison.
+
+### December 14, 2026 · Guide pilot
+
+- https://fcz.org/zoolights/ and https://www.christmastreelane.com/?page_id=2539 · reviewed organizer references for entry, ticket availability and traffic restrictions. Reused the December promotion checks and tested against the published schedule. Adopted as links on the 2026 guide only. Recheck before the next season.
+- December 14 venue review · tested 30 address and coordinate records from cloud dev for Tower District, Downtown Fresno, Clovis and Old Town Clovis against the [review list](../../../apps/web/src/lib/reviewed-areas.json). Adopted as a conservative initial list, with no extrapolation to unreviewed addresses. Follow up on missing pins and branches.

@@ -49,6 +49,7 @@ export async function listEventsFromSupabase(
     limit: number;
     maxPriority?: number;
     seriesId?: string;
+    guide?: "free" | "lights";
     includeOngoing?: boolean;
     seriesOffset?: number;
     offset?: number;
@@ -63,6 +64,10 @@ export async function listEventsFromSupabase(
     order: "priority.asc,start_ts.asc,id.asc",
     limit: String(options.limit + 1)
   };
+
+  // Only fixed server-side predicates. The guide still checks admission evidence.
+  if (options.guide === "free") filters.is_free = "eq.true";
+  if (options.guide === "lights") filters.title = 'in.("ZooLights","Christmas Tree Lane")';
 
   if (options.maxPriority !== undefined) {
     filters.priority = `lte.${options.maxPriority}`;
@@ -660,6 +665,9 @@ export async function listSitemapEntries(env: Env): Promise<SitemapEntry[]> {
     [`${SITEMAP_SITE_ORIGIN}/privacy`, today]
   ]);
 
+  entries.set(SITEMAP_SITE_ORIGIN+"/this-weekend",today);
+  entries.set(SITEMAP_SITE_ORIGIN+"/free",today);
+  if(Date.now()<Date.parse("2027-01-04T08:00:00Z"))entries.set(SITEMAP_SITE_ORIGIN+"/guide/lights",today);
   const { url, key } = getSupabaseConfig(env);
   const params = new URLSearchParams({
     select: "slug,updated_at,venue:venues(slug,updated_at)",

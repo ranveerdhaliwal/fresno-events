@@ -1,7 +1,7 @@
 import { createRootRoute, createRoute, createRouter, redirect, useSearch } from "@tanstack/react-router";
 
 import { RootLayout } from "@/components/RootLayout";
-import {WeekendPage,weekendSearch} from "@/features/discovery/WeekendPage";
+import { WeekendPage, weekendSearch } from "@/features/discovery/WeekendPage";
 import { EventMapPage } from "@/features/event-map/EventMapPage";
 import { SearchPage } from "@/features/search/SearchPage";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
@@ -63,9 +63,22 @@ const exploreRoute = createRoute({
   }
 });
 
-const weekendRoute=createRoute({
- getParentRoute:()=>rootRoute,path:"/this-weekend",component:WeekendPage,
- validateSearch:weekendSearch
+import { GuidePage } from "@/features/discovery/GuidePage";
+const freeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/free",
+  component: () => <GuidePage guide="free" />
+});
+const lightsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/guide/lights",
+  component: () => <GuidePage guide="lights" />
+});
+const weekendRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/this-weekend",
+  component: WeekendPage,
+  validateSearch: weekendSearch
 });
 
 const mapRoute = createRoute({
@@ -181,6 +194,8 @@ const routeTree = rootRoute.addChildren([
   calendarRoute,
   dayRoute,
   exploreRoute,
+  freeRoute,
+  lightsRoute,
   weekendRoute,
   mapRoute,
   eventRoute,
@@ -191,7 +206,12 @@ const routeTree = rootRoute.addChildren([
   savedRoute,
   settingsRoute,
   privacyRoute,
-  adminLayoutRoute.addChildren([adminIndexRoute, adminEventsListRoute, adminHomepageRoute, adminEventEditorRoute])
+  adminLayoutRoute.addChildren([
+    adminIndexRoute,
+    adminEventsListRoute,
+    adminHomepageRoute,
+    adminEventEditorRoute
+  ])
 ]);
 
 export const router = createRouter({
