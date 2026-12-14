@@ -1,0 +1,102 @@
+.page {
+  max-width: 960px;
+  margin: auto;
+  padding: 20px var(--page-gutter) 64px;
+  color: var(--text-on-page);
+  overflow-wrap: anywhere;
+}
+.page h1 {
+  font-size: clamp(24px, 4vw, 42px);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  margin: 10px 0 18px;
+}
+.page h2,
+.page summary {
+  margin: 28px 0 12px;
+  font-weight: 800;
+  font-size: 21px;
+}
+.banner {
+  border-bottom: 2px solid currentColor;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+}
+.banner > span {
+  font-size: 14px;
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+}
+.controls {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+  margin: 10px var(--page-gutter) 18px;
+  border-block: var(--divider-rule);
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  color: var(--text-on-page);
+  font-weight: var(--text-weight-semibold);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--coral);
+}
+.links a:hover {
+  color: var(--coral);
+}
+.controls button,
+.controls select,
+.controls a {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 8px 12px;
+  min-height: 44px;
+  border: 2px solid currentColor;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  border-radius: 22px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.controls [aria-pressed="true"],
+.controls button:hover {
+  background: var(--mustard);
+  color: var(--ink);
+}
+.list {
+  display: grid;
+  gap: 10px;
+}
+.map {
+  height: clamp(290px, 55vh, 520px);
+  position: relative;
+  isolation: isolate;
+}
+.page summary {
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .controls button {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .links {
+    gap: 2px 14px;
+  }
+  .links a {
+    font-size: 14px;
+  }
+}

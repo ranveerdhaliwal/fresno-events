@@ -1,3 +1,4 @@
+import {WeekendLink} from "@/features/discovery/WeekendLink";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -14,10 +15,12 @@ import {
 import { useBrowseEventSelect } from "@/hooks/useIsMobile";
 import { SearchPageSkeleton } from "./SearchPageSkeleton";
 import { toEventRowViewModel } from "@/lib/event-view-model";
-import { toIsoDateLocal } from "@/lib/event-time";
+
 import { buildSearchSeo } from "@/lib/seo/page-seo";
 import { useSeoHead } from "@/lib/seo/useSeoHead";
-import { listWeekThroughSunday } from "@/services/events.service";
+import { usePacificDay } from "@/hooks/usePacificDay";
+import { resolvePacificDateWindow } from "@fresno-events/shared";
+import { listWeekEvents } from "@/services/events.service";
 import { searchAll } from "@/services/search.service";
 
 import styles from "./SearchPage.module.css";
@@ -54,46 +57,37 @@ export function SearchPage() {
     staleTime: 1000 * 30
   });
 
+  const day = usePacificDay();
+  const globalSearch = isSearching && filter === "All";
+  const preset = filter === "Today" ? "today" : filter === "This weekend" ? "thisWeekend" : "thisWeek";
   const browseQuery = useQuery({
-    queryKey: ["search", "browse"],
-    queryFn: ({ signal }) => listWeekThroughSunday(signal),
-    enabled: !isSearching,
-    staleTime: 1000 * 60 * 5
+    queryKey: ["events", day, preset],
+    queryFn: ({ signal }) => listWeekEvents({ ...resolvePacificDateWindow(preset), signal }),
+    enabled: !globalSearch,
+    staleTime: 60000
   });
-
-  const sourceItems = useMemo(() => {
-    return isSearching ? (searchQuery.data?.events ?? []) : (browseQuery.data?.items ?? []);
-  }, [browseQuery.data, isSearching, searchQuery.data]);
-
   const filteredItems = useMemo(() => {
-    const now = new Date();
-    // Search never shows ended events; days before today are always hidden.
-    let items = filterOutPastItems(filterOutBeforePacificToday(sourceItems, now), now);
-    if (filter === "All") {
-      return items;
-    }
-    const todayIso = toIsoDateLocal(now);
-    if (filter === "Today") {
-      return items.filter((item) => toIsoDateLocal(new Date(item.event.startTs)) === todayIso);
-    }
-    const day = now.getDay();
-    const daysUntilSaturday = (6 - day + 7) % 7;
-    const saturday = new Date(now);
-    saturday.setDate(now.getDate() + daysUntilSaturday);
-    const sunday = new Date(saturday);
-    sunday.setDate(saturday.getDate() + 1);
-    const satIso = toIsoDateLocal(saturday);
-    const sunIso = toIsoDateLocal(sunday);
-    return items.filter((item) => {
-      const iso = toIsoDateLocal(new Date(item.event.startTs));
-      return iso === satIso || iso === sunIso;
-    });
-  }, [filter, sourceItems]);
+    const source = globalSearch ? searchQuery.data?.events : browseQuery.data?.items;
+    const active = filterOutPastItems(globalSearch ? filterOutBeforePacificToday(source ?? []) : source ?? []);
+    if (globalSearch) return active;
+    return active
+      .filter(
+        ({ event, venue }) =>
+          !isSearching ||
+          [event.title, venue.name, event.descriptionText, ...event.tags].some((s) =>
+            s?.toLowerCase().includes(trimmed.toLowerCase())
+          )
+      )
+      .sort(
+        (a, b) =>
+          Date.parse(a.event.startTs) - Date.parse(b.event.startTs) || a.event.id.localeCompare(b.event.id)
+      );
+  }, [globalSearch, browseQuery.data, searchQuery.data, isSearching, trimmed]);
 
   const rows = useMemo(() => filteredItems.map((item) => toEventRowViewModel(item)), [filteredItems]);
   const selected = rows.find((row) => row.id === selectedId) ?? rows[0] ?? null;
-  const isLoading = isSearching ? searchQuery.isLoading : browseQuery.isLoading;
-  const error = isSearching ? searchQuery.error : browseQuery.error;
+  const isLoading = globalSearch ? searchQuery.isLoading : browseQuery.isLoading;
+  const error = globalSearch ? searchQuery.error : browseQuery.error;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -106,6 +100,7 @@ export function SearchPage() {
         <SectionTitle script="search" size="lg" scriptJoin="tight" className={styles.title ?? ""}>
           EVENTS
         </SectionTitle>
+        <WeekendLink/>
         <form onSubmit={handleSubmit}>
           <input
             className={styles.input}
@@ -138,7 +133,9 @@ export function SearchPage() {
             onSelect={handleSelect}
             listHeader={
               <Text variant="header2" tone="onPage" stroke="onDark" as="h2" className={styles.listHeading}>
-                {isSearching ? `Results (${rows.length})` : `This week (${rows.length})`}
+                {isSearching
+                  ? `Results (${rows.length})`
+                  : `${filter === "All" ? "Next 7 days" : filter} (${rows.length})`}
               </Text>
             }
             empty={

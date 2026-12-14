@@ -1,3 +1,4 @@
+import { eventImage } from "../event-image";
 import type { EventDetailResponse, VenueDetailResponse } from "@fresno-events/shared";
 import {
   buildBreadcrumbJsonLd,
@@ -35,13 +36,13 @@ export function buildEventSeo(detail: EventDetailResponse, dayIso: string): SeoH
     title: buildEventTitle(event, venue),
     description: buildEventDescription(event, venue),
     canonicalPath: `/event/${event.slug}`,
-    ogImageUrl: heroImage?.cdnUrl ?? null,
+    ogImageUrl: eventImage(event, heroImage?.cdnUrl),
     ogType: "website",
     jsonLd: [
       buildEventJsonLd({
         event,
         venue,
-        heroImageUrl: heroImage?.cdnUrl ?? null
+        heroImageUrl: eventImage(event, heroImage?.cdnUrl)
       }),
       buildBreadcrumbJsonLd([
         { name: "Home", path: "/" },
@@ -103,7 +104,11 @@ export function buildNoIndexSeo(title: string, description: string, canonicalPat
 export function buildSearchSeo(query: string): SeoHeadInput {
   const trimmed = query.trim();
   if (trimmed.length < 2) {
-    return buildNoIndexSeo(`Search · ${SITE_NAME}`, "Search events, venues, and artists in Fresno.", "/search");
+    return buildNoIndexSeo(
+      `Search · ${SITE_NAME}`,
+      "Search events, venues, and artists in Fresno.",
+      "/search"
+    );
   }
   return {
     title: `Search: ${trimmed} · ${SITE_NAME}`,

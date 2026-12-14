@@ -1,3 +1,4 @@
+import {planIds,resolvePlan} from "@/lib/plan-events";
 import { Hono } from "hono";
 
 import type {
@@ -72,13 +73,14 @@ export const eventsRoute = new Hono<{ Bindings: Env }>()
     const from = parseFrom(c.req.query("from"));
     const until = parseOptionalDate(c.req.query("until"));
     const maxPriority = parseMaxPriority(c.req.query("maxPriority"));
+    const guide=c.req.query("guide");
     const seriesId = parseSeriesId(c.req.query("series_id"));
-    const seriesOffset = seriesId ? parseSeriesCursor(c.req.query("cursor")) : 0;
+    const seriesOffset = parseSeriesCursor(c.req.query("cursor"));
     const bounds = parseBounds(c.req.query("bounds"));
     const requireCoords = parseRequireCoords(c.req.query("require_coords"));
 
     if (seriesOffset === null) {
-      return fail(c, "invalid_cursor", "The series cursor must be a valid non-negative offset.", 400);
+      return fail(c, "invalid_cursor", "The cursor must be a valid non-negative offset.", 400);
     }
 
     if (!from) {
@@ -103,9 +105,11 @@ export const eventsRoute = new Hono<{ Bindings: Env }>()
         await listEventsFromSupabase(c.env, {
           from,
           limit,
+          ...(!seriesId && (guide==="free"||guide==="lights") ? {guide} : {}),
+          includeOngoing: !seriesId && c.req.query("ongoing") === "true",
           ...(until ? { until } : {}),
           ...(maxPriority !== undefined ? { maxPriority } : {}),
-          ...(seriesId ? { seriesId, seriesOffset } : {}),
+          ...(seriesId ? { seriesId, seriesOffset } : {offset: seriesOffset}),
           ...(requireCoords ? { requireCoords } : {}),
           ...(bounds ? { bounds } : {})
         })
@@ -117,6 +121,13 @@ export const eventsRoute = new Hono<{ Bindings: Env }>()
 
       return fail(c, "events_unavailable", "The event listing could not be loaded.", 502);
     }
+  })
+  .get("/plan/status",async c=>{
+    c.header("Cache-Control","private, no-store");
+    const ids=planIds(c.req.query("ids"));
+    if(!ids)return fail(c,"invalid_ids","Choose between 1 and 40 event IDs.",400);
+    try{return ok(c,await resolvePlan(c.env,ids))}
+    catch{return fail(c,"plan_unavailable","Saved dates could not be checked.",502)}
   })
   .get("/:slug", async (c) => {
     try {

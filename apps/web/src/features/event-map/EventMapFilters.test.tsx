@@ -19,7 +19,7 @@ describe("EventMapFilters", () => {
 
     expect(screen.getByRole("textbox", { name: "Map filter" })).toBeInTheDocument();
     expect(screen.getByText("12 pins")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "This week" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next 7 days" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tonight" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "All" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Near Fresno" })).not.toBeInTheDocument();

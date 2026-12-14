@@ -317,6 +317,7 @@ function createEvent(input: {
     priceMax: input.priceMax,
     currency: "USD",
     isFree: input.isFree ?? false,
+    ...(input.isFree ? { externalUrl: "https://organizer.example/free-event" } : {}),
     status: "scheduled",
     heroImageId: input.heroImage.id,
     galleryImageIds: [input.heroImage.id],

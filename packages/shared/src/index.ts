@@ -201,3 +201,6 @@ export type {
   ReviewVenueGeocodeOpsResponse,
   ReviewVenueGeocodeSummary
 } from "./review-ops.types.js";
+
+export { admission, confirmedFree } from "./admission.js";
+export { buildSection } from "./discovery-section.js";

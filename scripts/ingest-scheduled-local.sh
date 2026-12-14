@@ -131,7 +131,7 @@ source "$REPO_ROOT/scripts/ingest-lib.sh"
 if [[ "${INGEST_SCHEDULED_SKIP_MAINTENANCE:-}" != "1" ]]; then
   scheduled_run_relink_maintenance || true
   scheduled_run_orphan_maintenance || true
-  if run_step node "$REPO_ROOT/scripts/review-event-quality.mjs" --out="$LOG_DIR/run-${STAMP}-quality.json"; then
+  if run_step node "$REPO_ROOT/scripts/review-event-quality.mjs" --coverage --out="$LOG_DIR/run-${STAMP}-quality.json"; then
     scheduled_record_step "event-quality" "ok" "duplicate, series, coordinates and venue checks saved"
   else
     scheduled_record_step "event-quality" "failed" "audit request or report failed"

@@ -114,3 +114,100 @@ Verified source snapshot SHA-256 values follow.
 - `btb-feed.xml` — `433f29f40d5079f4969353f76c2326ef1ec00a6adb39ac353aa2a794ca2cd2c0`
 - `elmo.html` — `8db0abaea0eb3322d0435dee0882e6c09faa7e0612ea74621df9232a302091ca`
 - `simon.html` — `42c83d95985b27d0ce8459cc8e5611bc2c91a646bac58dd3caa8b5e4b6dbadef`
+
+## December 14, 2026 · HeyFresno public frontend comparison
+
+Received https://heyfresno.com/ on December 14, 2026 to assess whether the public interface reuses What Up Fresno code. **Reviewed and tested** on December 14 against local revision `451f07f29e95896fef4311e29ddabf5b8d4010e3` and the deployed What Up Fresno frontend. **Decision** — no distinctive evidence of application code reuse in the sample. Private server implementations and the origin of visual design choices remain unverified.
+
+Five HeyFresno pages exposed Astro 4.16.19 and a separate event feed. Local checks covered file hashes, CSS variables, string literals, map marker markup, and normalized JavaScript sequences against the deployed bundle and 284 local TypeScript and TSX files. Excluding their separate Leaflet modules from the sequence comparison, 50-token matches only reflected repeated object entries. The sites share Alfa Slab One and Leaflet clustering. Their marker implementations, themes, and event identifiers differ. The 409-entry feed contained no reference to our domain. Comparing descriptions with the December 12 publication snapshot yielded one shared 12-word span listing ALOK’s book titles. No server-side access was used.
+
+<details>
+<summary>Public comparison sources and tested SHA-256 hashes</summary>
+
+- https://heyfresno.com/ — `9caa03f71e63052c1528801e1893af9d0016835f1c7261d0b7f1bdd5e20e233c`
+- https://heyfresno.com/events/ — `bbe9b77d6a7ef92a95fa1e83e166f35a86cc9475789d6863e088caa37d8bfa67`
+- https://heyfresno.com/map/ — `926f38f414efc546b02d2adcc2097cf020bd7cf3565b781e8dfe24770c2092e2`
+- https://heyfresno.com/events/2026-12-21-world-ballet-company-the-nutcracker-william-saroyan-theatre/ — `44a34fe090665426954aa1f2f586374da504be1b4d030e2e59a817fa537de56e`
+- https://heyfresno.com/about/ — `f1e55dabee22714d94752605cee86c6ff13ab2dbd660d093b27906f19fbbdac8`
+- https://heyfresno.com/_astro/breweries.BI2fWHnF.css — `1314200d3cbcc662a5559f03c2e08be80893da1d293cf4b1ef2c9a1cc1d56a33`
+- https://heyfresno.com/_astro/hoisted.DDLi3rrM.js — `d8482aaad72cd6ee52a53249757f84b71e6ddb9c4ae46209f8f780d23c4846d7`
+- https://heyfresno.com/_astro/hoisted.DVyW67Yh.js — `6631dc0e4bf9f2409b2150c47d34fbc5064ff1a06d4fc4fe05da7f35f75cd258`
+- https://heyfresno.com/_astro/hoisted.DlVoxDQg.js — `87cb02f4656e0ad3af23d3622f54ed9fd6f8e1cdcbcd9740f541b76cf3c3bd19`
+- https://heyfresno.com/_astro/hoisted.DqClAuEq.js — `42296d8002ba8fde77d2b62ea576d2a10c18bd1bbc995383d4bb75aaae8a9716`
+- https://heyfresno.com/_astro/hoisted.zB2OdRBa.js — `dff210369043ef230a759a265767d30c6dd1745731f48ee3f93a0a7e1591207e`
+- https://heyfresno.com/_astro/leaflet.Dgihpmma.css — `7e14f0f44c4713eb7519182d93575f59139200ca781397a493a11f1dff0ce5e1`
+- https://heyfresno.com/_astro/map.DR7LifIj.css — `b2da4662c5457da88096feeb8d10fd2f27c3f7d22af33e6121d32c36593841cb`
+- https://heyfresno.com/_astro/page.DCTgdEH6.js — `38cd970fb7b7f0096de6db7e5ae945d3f5c7c134c11ec85e5c6bf4f7a364e905`
+- https://heyfresno.com/favicon.svg — `ddf5a3741719ead617d8463324b835f5fd7af74efd8c3c795187cf84682e0631`
+- https://heyfresno.com/scripts/hf-area.a7d2c171.js — `a7d2c171eb5b20279b89cffdb20a8e5fb5a708e92b5ef3793c6678bfba2efa94`
+- https://heyfresno.com/scripts/hf-cap.b4547ee6.js — `b4547ee6b9f23e78abd5945245d1bb38b8da737b29407fe21f82f80e190a4013`
+- https://heyfresno.com/scripts/hf-hidden.6f0a5b7d.js — `6f0a5b7d55859ed52d0261f6eb24b5e2474542229835b2b8bcbb0833ce311727`
+- https://heyfresno.com/scripts/hf-live.9c23785f.js — `9c23785ffea95b72dfecf0e502941f38c539e0f1b0883fb838b10e2babadc2dc`
+- https://heyfresno.com/scripts/hf-order.5d5d148e.js — `5d5d148e31eafcb2570121c3245d32633fd68ec659a663cac00063fe3f454f76`
+- https://heyfresno.com/scripts/hf-search.156aab0f.js — `156aab0fc9cdd719848277b8d6e81b25efb50cb0213605fbe94bed94a64c4ffc`
+- https://heyfresno.com/scripts/hf-views.26258f0d.js — `26258f0dfd274024c5217f9f25436937700a41fb6040d2a811cab4aa13f515bb`
+- https://heyfresno.com/scripts/hf-weather-nudge.8faa0612.js — `8faa0612aec618a89be07dcf5ccc84cd38c0a94f4aeec04cd32bbb174d57770e`
+- https://heyfresno.com/_astro/event-pin.DfHnjI8J.js — `cdc041c44a60691994c116a5e7c9e63ab6529ae9484bb5b25f763c6fbdd9e791`
+- https://heyfresno.com/_astro/leaflet-src.CKS_39_u.js — `11bdd059a9cb38f88db4bb33ae1447e8253e48f15164e7e5d3d97fb97a41cdf7`
+- https://heyfresno.com/_astro/leaflet.B1wRyRfC.js — `3399f8eb083bd4c8bd0f1ee7e1b4e4642f119f7edfc7e5ca09a7ff7fa4873a70`
+- https://heyfresno.com/_astro/leaflet.markercluster-src.C6nYp5jn.js — `bba973548d3553f97d1f0e507c7501b37a81919a23b66c9b98781cf6bf7baab6`
+- https://heyfresno.com/_astro/map-google.CemeASf3.js — `fd321b511eaf6d9a259ab8e275b786d8cb74a487a727ee7ae4b5e80880de7dd7`
+- https://heyfresno.com/_astro/weather-feed.DsBJ2XHq.js — `1bb7d47960eeefd33107039b4c240c639ccd16bbc92874d920c246488fb0b137`
+- https://whatupfresno.com/ — `37aff6b32378970946b8bb1dc193c24d8c4df586977f071d17fe5ce6e85a979e`
+- https://whatupfresno.com/calendar — `37aff6b32378970946b8bb1dc193c24d8c4df586977f071d17fe5ce6e85a979e`
+- https://whatupfresno.com/map — `37aff6b32378970946b8bb1dc193c24d8c4df586977f071d17fe5ce6e85a979e`
+- https://whatupfresno.com/assets/index-B18JKLc-.css — `7673bca3a992b8a4d2a9e881eacc0cd6db7db8e64030cf490f97644aa474d4ca`
+- https://whatupfresno.com/assets/index-CCNlOz8v.js — `3ad5f1e098a5f3d85a1bb07dea93d0b42255275c963cc2839701f030339da933`
+- https://whatupfresno.com/brand/nav-mark.svg — `50473e26c32dcaec6fdd33871ad3b81980cd561aca1cd4ccb6045ff5a9e3b21a`
+- https://whatupfresno.com/registerSW.js — `9742073ef7fc795e7673d98f272992843298426a0ffd8cb3507784df5143608b`
+- https://heyfresno.com/events.json — `97cef1b521c6f8b6b46e1beaab8bd08be4815db29d8037aef6c557584c099d62`
+
+</details>
+
+## December 14, 2026 discovery research
+
+Received https://heyfresno.com/ on December 14, 2026 as a reference for [event discovery planning](../../EVENT_DISCOVERY_PLAN.md). Reviewed linked public pages on December 14 and compared them to the local web, API and shared packages at revision `451f07f29e95896fef4311e29ddabf5b8d4010e3`. Feature ideas are candidates. The plan proposes implementation and acceptance tests. No traffic or conversion claims were tested.
+
+| Reference | Use and verification | Local result and decision |
+|---|---|---|
+| https://heyfresno.com/events/ · https://heyfresno.com/this-weekend/ · https://heyfresno.com/map/ | Reviewed date, area, price, view and daily grouping controls | Tested our shared weekend resolver and API limits. Prioritize a complete Friday–Sunday view. |
+| https://heyfresno.com/free/ · https://heyfresno.com/tower-district/ | Reviewed price and neighborhood destinations | Tested 302 scheduled occurrences and 70 venues. Candidate after admission and area review. |
+| https://heyfresno.com/guide/christmas/ · https://heyfresno.com/events/2026-11-19-zoolights-at-fresno-chaffee-zoo/ | Reviewed seasonal guidance, dates and calendar export | Compared our series model and detail controls. Candidate for the weekend and guide releases. |
+| https://heyfresno.com/submit/ · https://heyfresno.com/newsletter/ | Reviewed public intake and opt-in pages | Compared our review and saved routes. Deferred sending and submission tests. |
+| https://heyfresno.com/events.json · https://oldtownclovis.org/events/ · https://runsignup.com/Race/CA/Clovis/ClovisRudolphRun · https://www.valleyhistory.org/christmas-at-kearney | Reviewed organizer dates independently of comparison feed | No matching title in the dated publication or candidate checks. Candidate source trials pending venue and URL matching. |
+| https://developers.google.com/search/docs/appearance/structured-data/event · https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics | Reviewed rendering and event markup guidance | Initial HTML tested on https://whatupfresno.com/ and https://whatupfresno.com/event/fresno-live-nativity-2026-12-14-1800 and https://whatupfresno.com/venue/christmas-tree-lane-entrance. All matched the previously recorded root hash. Pilot first-response HTML. |
+| https://api.whatupfresno.com/events · https://api.whatupfresno.com/events/sections · https://api.whatupfresno.com/events/calendar?year=2026&month=12 · https://api.whatupfresno.com/sitemap.xml | Tested December 14 through January 10 day windows in Pacific time, limit 100. Compared one weekly window and weekend section to individual days. | 121 weekly starts, 50 in public batch, 100 counted by weekly section, 55 Friday–Sunday. Prioritize pagination and date agreement. |
+
+The December 14 combined API sample including homepage, search and sitemap responses had SHA-256 aed9e15e59a8198daa389f102a976c102563fce7a7c389f6d2710362260ab1e7. The earlier frontend comparison records exact page and feed hashes. Live results change over time.
+
+## December 14, 2026 HeyFresno feed audit
+
+Received https://heyfresno.com/ on December 14, 2026. Reviewed https://heyfresno.com/terms/ for the publisher’s machine-readable feed guidance. Tested public GET responses and compared them to cloud-dev records using project revision 451f07f29e95896fef4311e29ddabf5b8d4010e3. [Research and methods](../HEYFRESNO_FEED_AUDIT.md) and the local comparison ledger record the exact listing and organizer URLs, source evaluations, local match results and decisions as of that date. Organizer links are candidates unless independently confirmed in the report. Public event facts are recommended for a read-only trial. App and ingestion implementation deferred.
+
+- https://heyfresno.com/events.json · tested HTTP 200, 409 records, comparison candidate · SHA-256 97cef1b521c6f8b6b46e1beaab8bd08be4815db29d8037aef6c557584c099d62
+- https://heyfresno.com/feed.xml · tested HTTP 200, 60 items, deferred · SHA-256 3ba294528524f936ab45211e4dfc5f2f9c807f63f5d6483b780aedf1db96d291
+- https://heyfresno.com/calendar.ics · tested HTTP 200, 201 events, export reference · SHA-256 1e05bef52988c49923737e6f9a078fbc98e761636d54b9920eaf88035da62419
+- Cloud-dev publication scope · tested 644 records including three excluded statuses · SHA-256 effe2855f10493123f82842db0c43e4f11c26f5eb437e10c02458a2f5f624329
+- Cloud-dev review scope · tested 1,075 candidate rows · SHA-256 84995f1539d82170a9c72d75b78b8ece075cd6fd2f0c944bd78e724fb8895ae6
+
+The report links the primary sources checked for the February reschedule and conflicting times. The local CSV includes exact HeyFresno IDs and outbound URLs. Direct organizer checks also surfaced ten dated Summer Fox and Gazebo Gardens sessions beyond the comparison. Recheck details before proposing changes.
+
+### December 14, 2026 · Publication and discovery implementation
+
+Received and reviewed the following December 14 organizer sources for event timing and pin reconciliation. [Decision receipt](../../operations/2026-12-14-discovery/receipt.json) records the exact organizer URL, feed ID and published ID for each occurrence, plus seven deferred leads with specific next checks. The local comparison ledger retains the listing URLs and initial decisions. These are point-in-time checks.
+
+| References | Intended use and status | Local test and decision |
+|---|---|---|
+| https://warnorscenter.org/all-categories-list-do-not-delete/events/tig-notaro · https://whatupfresno.com/event/tig-notaro-out-of-nowhere-2026-11-14-1930 | Reviewed reschedule, Ticketmaster identity in receipt | Tested existing slug and single scheduled record. Adopted February 5, 2027 at 7:30 PM Pacific. |
+| https://gazebogardens1922.com/beer-garden/ · https://gazebogardens1922.com/about-us/ | Reviewed performance hours and venue | Tested four published dates. Adopted for these shows. |
+| https://rogerrockas.com/shows/categories/roger-rockas/shrek-the-musical/ · https://rogerrockas.com/home/secondspace/ · https://www.gcplayers.com/see-a-show/little-women | Reviewed show times separately from dinner and theater location | Tested three published performances. Adopted. |
+| https://www.ticketor.com/fresnomonsters/Event/ontario-jr-reign-vs-fresno-monsters-366240 · https://www.gatewayicecenter.com/about/contact-us/27148 | Reviewed second game and Gateway Ice Center address | Tested both game times and pin. Adopted. |
+| https://oldtownclovis.org/holidays/ | Reviewed carriage schedule and Shop Late hours | Adopted three separate rides. Deferred Shop Late pending a start time. |
+| https://heyfresno.com/events.json | Reviewed machine-readable discovery source. Same SHA-256 as above, ETag "a5e1de48b0a1094b529ac1dd84974d4b". | Tested read-only comparison twice against cloud dev, including moved dates and prior holds. Adopted for review only. No automatic changes or media ingestion. |
+
+Cloud-dev readback verified 25 distinct scheduled IDs from 21 reviewed leads, candidate approvals, Pacific instants and pin values. Pre-approve audit returned zero errors and warnings. None of these IDs appeared in the separate duplicate, pin or series findings. The wider quality report still needs normal editorial triage. Baseline revision 451f07f29e95896fef4311e29ddabf5b8d4010e3. Advisory reports record the feed hash and fetch time. Run scripts/discovery-coverage.test.mjs with the Node test runner when updating the comparison.
+
+### December 14, 2026 · Guide pilot
+
+- https://fcz.org/zoolights/ and https://www.christmastreelane.com/?page_id=2539 · reviewed organizer references for entry, ticket availability and traffic restrictions. Reused the December promotion checks and tested against the published schedule. Adopted as links on the 2026 guide only. Recheck before the next season.
+- December 14 venue review · tested 30 address and coordinate records from cloud dev for Tower District, Downtown Fresno, Clovis and Old Town Clovis against the [review list](../../../apps/web/src/lib/reviewed-areas.json). Adopted as a conservative initial list, with no extrapolation to unreviewed addresses. Follow up on missing pins and branches.

@@ -1,3 +1,4 @@
+import { eventImage } from "@/lib/event-image";
 import { normalizeTitle, type EventListItem } from "@fresno-events/shared";
 
 import { resolveMediaUrl } from "@/lib/media-url";
@@ -35,7 +36,7 @@ export function collapseCalendarPreview(items: EventListItem[]): CalendarCollaps
   for (const item of items) {
     const key = normalizeTitle(item.event.title) || item.event.id;
     const existing = byKey.get(key);
-    const thumbUrl = resolveMediaUrl(item.heroImage?.cdnUrl);
+    const thumbUrl = resolveMediaUrl(eventImage(item.event, item.heroImage?.cdnUrl));
 
     if (existing) {
       existing.occurrenceCount += 1;

@@ -141,7 +141,7 @@ export function resolvePacificDateWindow(preset: DateWindowPreset, now = new Dat
         fromIso: todayIso,
         untilIso: todayIso,
         from: pacificStartOfDay(todayIso),
-        until: pacificEndOfDay(todayIso)
+        until: pacificStartOfDay(addDaysToIsoDate(todayIso, 1))
       };
     case "thisWeek": {
       const untilIso = addDaysToIsoDate(todayIso, 6);
@@ -149,17 +149,17 @@ export function resolvePacificDateWindow(preset: DateWindowPreset, now = new Dat
         fromIso: todayIso,
         untilIso,
         from: pacificStartOfDay(todayIso),
-        until: pacificEndOfDay(untilIso)
+        until: pacificStartOfDay(addDaysToIsoDate(untilIso, 1))
       };
     }
     case "thisWeekend": {
-      const saturdayIso = nextSaturdayIso(todayIso);
-      const sundayIso = addDaysToIsoDate(saturdayIso, 1);
+      const sundayIso = upcomingSundayIso(todayIso);
+      const fridayIso = addDaysToIsoDate(sundayIso, -2);
       return {
-        fromIso: saturdayIso,
+        fromIso: fridayIso,
         untilIso: sundayIso,
-        from: pacificStartOfDay(saturdayIso),
-        until: pacificEndOfDay(sundayIso)
+        from: pacificStartOfDay(fridayIso),
+        until: pacificStartOfDay(addDaysToIsoDate(sundayIso, 1))
       };
     }
     case "thisMonth": {

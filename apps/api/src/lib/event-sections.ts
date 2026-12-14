@@ -1,6 +1,6 @@
 import {
   resolvePacificDateWindow,
-  selectEventPreview,
+  buildSection,
   type EventListItem,
   type EventSectionBucket,
   type EventSectionsResponse
@@ -15,23 +15,21 @@ async function loadSection(
   now: Date
 ): Promise<EventSectionBucket> {
   const window = resolvePacificDateWindow(preset, now);
-  const result = await listEventsFromSupabase(env, {
-    from: window.from,
-    until: window.until,
-    limit: 100
-  });
-  // Today: show the full day (past, live, and later). Other presets keep preview caps.
-  const { preview, total, hidden } =
-    preset === "today"
-      ? { preview: result.items, total: result.items.length, hidden: 0 }
-      : selectEventPreview(result.items);
-  return {
-    preview,
-    total,
-    hidden,
-    fromIso: window.fromIso,
-    untilIso: window.untilIso
-  };
+  const items: EventListItem[] = [];
+  let offset = 0;
+  for (;;) {
+    const page = await listEventsFromSupabase(env, {
+      from: window.from,
+      until: window.until,
+      includeOngoing: true,
+      limit: 200,
+      offset
+    });
+    items.push(...page.items);
+    if (!page.nextCursor) break;
+    offset = Number(page.nextCursor);
+  }
+  return buildSection(items,preset,now);
 }
 
 export async function resolveEventSections(env: Env, now = new Date()): Promise<EventSectionsResponse> {

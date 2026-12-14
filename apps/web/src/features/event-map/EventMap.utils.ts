@@ -54,7 +54,7 @@ export function filterEventsForMap(
   const range = resolveDatePreset(options.datePreset);
   let filtered = items.filter((item) => {
     const start = new Date(item.event.startTs).getTime();
-    return start >= range.from.getTime() && start <= range.until.getTime();
+    return (start >= range.from.getTime() || Date.parse(item.event.endTs ?? "") > range.from.getTime()) && start < range.until.getTime();
   });
 
   if (options.q?.trim()) {

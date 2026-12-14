@@ -1,3 +1,4 @@
+import { confirmedFree } from "../admission.js";
 import type { Event, EventCategory, EventStatus, Venue } from "../index.js";
 
 export const SITE_ORIGIN = "https://whatupfresno.com";
@@ -322,16 +323,18 @@ export function buildVenueJsonLd(
 }
 
 function buildEventOffer(
-  event: Pick<Event, "isFree" | "priceMin" | "priceMax" | "currency" | "ticketUrl" | "externalUrl">,
+  event: Pick<Event, "status" | "isFree" | "priceMin" | "priceMax" | "currency" | "ticketUrl" | "externalUrl">,
   eventUrl: string
 ): Record<string, unknown> | null {
+  if(event.status!=="scheduled"&&event.status!=="sold_out")return null;
+ const availability=event.status==="sold_out"?"https://schema.org/SoldOut":"https://schema.org/InStock";
   const purchaseUrl = event.ticketUrl ?? event.externalUrl ?? eventUrl;
-  if (event.isFree) {
+  if (confirmedFree(event)) {
     return {
       "@type": "Offer",
       price: 0,
       priceCurrency: event.currency || "USD",
-      availability: "https://schema.org/InStock",
+      availability,
       url: purchaseUrl
     };
   }
@@ -341,7 +344,7 @@ function buildEventOffer(
   }
 
   const price = event.priceMin ?? event.priceMax;
-  if (price == null) {
+  if (price == null || price <= 0) {
     return null;
   }
 
@@ -349,7 +352,7 @@ function buildEventOffer(
     "@type": "Offer",
     price,
     priceCurrency: event.currency || "USD",
-    availability: "https://schema.org/InStock",
+    availability,
     url: purchaseUrl
   };
 }

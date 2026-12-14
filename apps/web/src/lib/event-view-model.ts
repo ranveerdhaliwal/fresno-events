@@ -1,3 +1,4 @@
+import { eventImage } from "@/lib/event-image";
 import type { Event, EventListItem } from "@fresno-events/shared";
 import { clampEventPriority, daysFromIsoThroughSunday } from "@fresno-events/shared";
 
@@ -63,6 +64,8 @@ const TAGLINE_FALLBACKS: Partial<Record<Event["category"], string>> = {
 };
 
 export function formatPrice(event: Event): string {
+  if (event.status === "sold_out") return "Sold out";
+  if (event.status === "postponed") return "Postponed";
   return formatListPrice(event);
 }
 
@@ -115,12 +118,13 @@ export function toEventRowViewModel(item: EventListItem, now = new Date()): Even
   const priority = clampEventPriority(event.priority) as RowPriority;
   const paletteKey = paletteKeyForCategory(event.category, event.id);
   const start = new Date(event.startTs);
-  const imageUrl = resolveMediaUrl(heroImage?.cdnUrl ?? null);
+  const imageUrl = resolveMediaUrl(eventImage(event, heroImage?.cdnUrl));
   const teamLogo = isTeamLogoHeroUrl(imageUrl);
   const timeStatus = deriveEventTimeStatus(event.startTs, event.endTs, now);
 
   return {
     id: event.id,
+    startTs: event.startTs,
     slug: event.slug,
     title: event.title,
     tagline: deriveTagline(event),
@@ -132,7 +136,9 @@ export function toEventRowViewModel(item: EventListItem, now = new Date()): Even
       .format(start)
       .toUpperCase()
       .slice(0, 3),
-    dayNum: new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: "America/Los_Angeles" }).format(start),
+    dayNum: new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: "America/Los_Angeles" }).format(
+      start
+    ),
     monthShort: formatMonthLong(event.startTs),
     categoryLabel: CATEGORY_LABELS[event.category] ?? "Event",
     priceLabel: formatPrice(event),
@@ -142,7 +148,7 @@ export function toEventRowViewModel(item: EventListItem, now = new Date()): Even
     paletteGradient: gradientForPalette(paletteKey),
     imageUrl,
     ...(teamLogo ? { showVenueLogoInList: true, listVenueLogoPadding: 10 } : {}),
-    isFree: eventIsFree(event),
+    isFree: event.status === "scheduled" && eventIsFree(event),
     isLive: timeStatus === "live",
     timeStatus,
     featuredBadge: deriveFeaturedBadge(event, now),
@@ -162,6 +168,7 @@ export function toFeatureCardViewModel(item: EventListItem, now = new Date()): F
 
   return {
     id: event.id,
+    startTs: event.startTs,
     slug: event.slug,
     title: event.title,
     description: shortDesc,
@@ -173,8 +180,8 @@ export function toFeatureCardViewModel(item: EventListItem, now = new Date()): F
     badge: deriveFeaturedBadge(event, now),
     paletteKey,
     paletteGradient: gradientForPalette(paletteKey),
-    imageUrl: resolveMediaUrl(heroImage?.cdnUrl ?? null),
-    isFree: Boolean(event.isFree)
+    imageUrl: resolveMediaUrl(eventImage(event, heroImage?.cdnUrl)),
+    isFree: event.status === "scheduled" && eventIsFree(event)
   };
 }
 
@@ -194,7 +201,11 @@ export function toPopularViewModels(items: EventListItem[], limit = 5): PopularE
   }));
 }
 
-export function buildDayStripTiles(anchor: Date, eventCounts: Map<string, number>, days = 14): DayStripTile[] {
+export function buildDayStripTiles(
+  anchor: Date,
+  eventCounts: Map<string, number>,
+  days = 14
+): DayStripTile[] {
   const tiles: DayStripTile[] = [];
   const todayIso = toIsoDateLocal(anchor);
 
@@ -208,7 +219,9 @@ export function buildDayStripTiles(anchor: Date, eventCounts: Map<string, number
       dow: new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "America/Los_Angeles" })
         .format(date)
         .toUpperCase(),
-      dayNum: new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: "America/Los_Angeles" }).format(date),
+      dayNum: new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: "America/Los_Angeles" }).format(
+        date
+      ),
       count: eventCounts.get(iso) ?? 0,
       isToday: iso === todayIso,
       isWeekend: weekend
@@ -218,7 +231,10 @@ export function buildDayStripTiles(anchor: Date, eventCounts: Map<string, number
   return tiles;
 }
 
-export function buildDayStripTilesThroughSunday(anchor: Date, eventCounts: Map<string, number>): DayStripTile[] {
+export function buildDayStripTilesThroughSunday(
+  anchor: Date,
+  eventCounts: Map<string, number>
+): DayStripTile[] {
   const todayIso = toIsoDateLocal(anchor);
   const isoDates = daysFromIsoThroughSunday(todayIso);
 
@@ -229,7 +245,9 @@ export function buildDayStripTilesThroughSunday(anchor: Date, eventCounts: Map<s
       dow: new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "America/Los_Angeles" })
         .format(date)
         .toUpperCase(),
-      dayNum: new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: "America/Los_Angeles" }).format(date),
+      dayNum: new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: "America/Los_Angeles" }).format(
+        date
+      ),
       count: eventCounts.get(iso) ?? 0,
       isToday: iso === todayIso,
       isWeekend: isWeekend(date)

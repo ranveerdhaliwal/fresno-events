@@ -49,6 +49,8 @@ export async function listEventsFromSupabase(
     limit: number;
     maxPriority?: number;
     seriesId?: string;
+    guide?: "free" | "lights";
+    includeOngoing?: boolean;
     seriesOffset?: number;
     offset?: number;
     requireCoords?: boolean;
@@ -60,8 +62,12 @@ export async function listEventsFromSupabase(
     status: `in.(${scheduledStatuses.join(",")})`,
     start_ts: `gte.${options.from.toISOString()}`,
     order: "priority.asc,start_ts.asc,id.asc",
-    limit: String(options.limit)
+    limit: String(options.limit + 1)
   };
+
+  // Only fixed server-side predicates. The guide still checks admission evidence.
+  if (options.guide === "free") filters.is_free = "eq.true";
+  if (options.guide === "lights") filters.title = 'in.("ZooLights","Christmas Tree Lane")';
 
   if (options.maxPriority !== undefined) {
     filters.priority = `lte.${options.maxPriority}`;
@@ -81,19 +87,23 @@ export async function listEventsFromSupabase(
 
   const params = createEventParams(filters);
 
+  if (options.includeOngoing) {
+    const since = options.from.toISOString();
+    params.delete("start_ts");
+    params.set("or", `(start_ts.gte.${since},end_ts.gt.${since})`);
+  }
   if (options.until) {
-    params.set("start_ts", `gte.${options.from.toISOString()}`);
     params.append("start_ts", `lt.${options.until.toISOString()}`);
   }
 
   const rows = await fetchEventRows(url, key, params);
-  const mapped = (options.seriesId ? rows.slice(0, options.limit) : rows).map(mapEventRow);
+  const mapped = rows.slice(0, options.limit).map(mapEventRow);
   const { items, omittedNoCoords } = filterMapEvents(mapped, options);
 
   return {
     items,
-    nextCursor: options.seriesId && rows.length > options.limit
-      ? String((options.seriesOffset ?? 0) + options.limit)
+    nextCursor: rows.length > options.limit
+      ? String((options.seriesOffset ?? options.offset ?? 0) + options.limit)
       : null,
     generatedAt: new Date().toISOString(),
     ...(omittedNoCoords > 0 ? { meta: { omittedNoCoords } } : {})
@@ -243,6 +253,17 @@ export async function getVenueFromSupabase(env: Env, slug: string): Promise<Venu
     venue,
     upcomingEvents: eventRows.map(mapEventRow)
   };
+}
+
+/** Public plan resolution deliberately excludes internal notes and hidden listings. */
+export async function planRows(env:Env,ids:string[]){
+ if(!ids.length)return [];
+ const {url,key}=getSupabaseConfig(env);
+ return fetchEventRows(url,key,new URLSearchParams({
+  select:"id,status,slug,start_ts,title,source_refs",
+  id:"in.("+ids.join(",")+")",status:"in.(scheduled,postponed,sold_out,cancelled,inferred_cancelled,superseded)",
+  limit:String(ids.length)
+ }));
 }
 
 export async function listEventsByIds(env: Env, ids: string[]): Promise<EventListItem[]> {
@@ -655,6 +676,8 @@ export async function listSitemapEntries(env: Env): Promise<SitemapEntry[]> {
     [`${SITEMAP_SITE_ORIGIN}/privacy`, today]
   ]);
 
+  entries.set(SITEMAP_SITE_ORIGIN+"/free",today);
+  if(Date.now()<Date.parse("2027-01-04T08:00:00Z"))entries.set(SITEMAP_SITE_ORIGIN+"/guide/lights",today);
   const { url, key } = getSupabaseConfig(env);
   const params = new URLSearchParams({
     select: "slug,updated_at,venue:venues(slug,updated_at)",

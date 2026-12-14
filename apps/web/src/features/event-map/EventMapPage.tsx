@@ -1,7 +1,11 @@
+import { areas, inArea } from "@/lib/area";
+import { eventIsFree } from "@/lib/event-price.utils";
+import { WeekendLink } from "@/features/discovery/WeekendLink";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import type { ApiResponse, EventListResponse } from "@fresno-events/shared";
+import { usePacificDay } from "@/hooks/usePacificDay";
+import { listWeekEvents } from "@/services/events.service";
 
 import { PageChrome } from "@/components/PageChrome";
 import { SectionTitle } from "@/components/SectionTitle";
@@ -21,35 +25,6 @@ import { EventMapPageSkeleton } from "./EventMapPageSkeleton";
 import { filterEventsForMap } from "./EventMap.utils";
 import styles from "./EventMap.module.css";
 
-function getApiUrl() {
-  const value = import.meta.env.VITE_API_URL?.trim();
-  return value ? value : null;
-}
-
-async function fetchMapEvents(): Promise<EventListResponse> {
-  const apiUrl = getApiUrl();
-  if (!apiUrl) {
-    throw new Error("VITE_API_URL is not set.");
-  }
-
-  const range = resolveDatePreset("week");
-  const params = new URLSearchParams({
-    from: range.from.toISOString(),
-    until: range.until.toISOString(),
-    limit: "100",
-    require_coords: "true"
-  });
-
-  const response = await fetch(new URL(`/events?${params}`, apiUrl), {
-    headers: { Accept: "application/json" }
-  });
-  const payload = (await response.json()) as ApiResponse<EventListResponse>;
-  if (!payload.ok) {
-    throw new Error(payload.error.message);
-  }
-  return payload.data;
-}
-
 export function EventMapPage() {
   const initialFilters = parseUrlFilters(typeof window !== "undefined" ? window.location.search : "");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -57,21 +32,27 @@ export function EventMapPage() {
   const [datePreset, setDatePreset] = useState<DatePreset>(initialFilters.datePreset ?? "week");
 
   useSeoHead(buildMapSeo());
+  const [area, setArea] = useState("");
+  const [free, setFree] = useState(false);
+  const day = usePacificDay();
   const query = useQuery({
-    queryKey: ["event-map"],
-    queryFn: fetchMapEvents,
+    queryKey: ["event-map", day, datePreset],
+    queryFn: ({ signal }) => listWeekEvents({ ...resolveDatePreset(datePreset), signal }),
     staleTime: 1000 * 60
   });
 
-  const filteredItems = useMemo(() => {
+  const matches = useMemo(() => {
     const base = filterOutPastItems(query.data?.items ?? []);
-    return filterEventsForMap(base, { q, datePreset });
-  }, [query.data?.items, q, datePreset]);
+    return filterEventsForMap(base, { q, datePreset }).filter(
+      ({ event, venue }) => inArea(venue, area) && (!free || eventIsFree(event))
+    );
+  }, [query.data?.items, q, datePreset, area, free]);
 
-  const rows = useMemo(
-    () => filteredItems.map((item) => toEventRowViewModel(item)),
-    [filteredItems]
+  const filteredItems = useMemo(
+    () => matches.filter(({ venue }) => venue.lat != null && venue.lng != null),
+    [matches]
   );
+  const rows = useMemo(() => filteredItems.map((item) => toEventRowViewModel(item)), [filteredItems]);
 
   return (
     <PageChrome mobileNav={{ variant: "day", title: "MAP" }}>
@@ -83,6 +64,7 @@ export function EventMapPage() {
           <Text variant="body2" tone="label" className={styles.meta}>
             {rows.length} events on map
           </Text>
+          <WeekendLink />
         </header>
         {query.isLoading ? <EventMapPageSkeleton /> : null}
         {query.error ? (
@@ -92,11 +74,22 @@ export function EventMapPage() {
         ) : null}
         {query.data ? (
           <div className={styles.body}>
+            <div className={styles.filterChips}>
+              <select aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)}>
+                <option value="">All areas</option>
+                {areas.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+              <label className={styles.meta}>
+                <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} /> Free
+              </label>
+            </div>
             <EventMapFilters
               q={q}
               datePreset={datePreset}
-              omittedNoCoords={query.data.meta?.omittedNoCoords ?? 0}
-              pinCount={rows.length}
+              omittedNoCoords={matches.length - filteredItems.length}
+              pinCount={new Set(filteredItems.map((item) => item.venue.id)).size}
               onQueryChange={setQ}
               onDatePresetChange={setDatePreset}
             />

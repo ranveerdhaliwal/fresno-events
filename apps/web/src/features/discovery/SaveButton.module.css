@@ -1,0 +1,55 @@
+.overlay {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 1;
+}
+.inline {
+  position: relative;
+}
+.overlay button,
+.inline button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  background: var(--surface-card);
+  border: var(--border-card);
+  box-shadow: var(--shadow-xs);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.overlay button {
+  border-radius: 50%;
+}
+.inline button {
+  padding: 8px 14px;
+  height: 100%;
+}
+.overlay button[aria-pressed="true"],
+.inline button[aria-pressed="true"] {
+  background: var(--coral-active);
+  color: white;
+}
+.overlay button:hover,
+.inline button:hover {
+  outline: 2px solid var(--mustard);
+}
+.overlay span,
+.inline span {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: min(240px, 70vw);
+  color: var(--text-primary);
+  background: var(--surface-card);
+  padding: 8px;
+  z-index: 3;
+}
+.inline span {
+  top: auto;
+  bottom: 100%;
+}

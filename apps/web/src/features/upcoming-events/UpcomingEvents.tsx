@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { EmptyState } from "@/components/EmptyState";
@@ -8,10 +8,7 @@ import { SectionTitle } from "@/components/SectionTitle";
 import { SelectableEventRow } from "@/components/SelectableEventRow";
 import { WeekBlockHeader } from "@/components/WeekBlockHeader";
 import { ActiveEndedEventList } from "@/features/event-browse/ActiveEndedEventList";
-import {
-  filterOutPastItems,
-  splitTodayItems
-} from "@/features/event-browse/active-ended-events.utils";
+import { filterOutPastItems, splitTodayItems } from "@/features/event-browse/active-ended-events.utils";
 import { useBrowseEventSelect } from "@/hooks/useIsMobile";
 import { calendarSearchCurrent } from "@/lib/calendar-search.utils";
 import { toEventRowViewModel } from "@/lib/event-view-model";
@@ -19,6 +16,7 @@ import { formatEventDate, formatMonthLong, toIsoDateLocal } from "@/lib/event-ti
 import patternStyles from "@/styles/patterns.module.css";
 import type { EventSectionBucket } from "@fresno-events/shared";
 
+import { WeekendSchedule, homeSearch } from "@/features/discovery/WeekendPage";
 import { useEventSections } from "./useEventSections";
 import { UpcomingDetailPanel } from "./UpcomingDetailPanel";
 import { UpcomingEventsSkeleton } from "./UpcomingEventsSkeleton";
@@ -77,12 +75,24 @@ function SectionBlock({
 }
 
 export function UpcomingEvents() {
-  const { data, isLoading } = useEventSections();
+  const { data, isLoading, refetch } = useEventSections();
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<SectionFilter>("All");
+  const search = homeSearch(useSearch({ strict: false }));
+  const filter: SectionFilter =
+    search.scope === "weekend" ? "This weekend" : search.scope === "today" ? "Today" : "All";
+  function setFilter(value: SectionFilter) {
+    setSelectedId(null);
+    const search =
+      value === "This weekend"
+        ? { scope: "weekend" as const }
+        : value === "Today"
+          ? { scope: "today" as const }
+          : {};
+    void navigate({ to: "/", search, resetScroll: false });
+  }
   const todayIso = toIsoDateLocal(new Date());
-  const now = useMemo(() => new Date(), []);
+  const now = useMemo(() => new Date(), [todayIso, data]);
   const handleSelect = useBrowseEventSelect({
     onSelectInSplit: setSelectedId,
     onOpenEvent: (slug) => {
@@ -92,8 +102,12 @@ export function UpcomingEvents() {
 
   const weekBucket = useMemo((): EventSectionBucket | null => {
     if (!data) return null;
+    // Assign each occurrence to one preview. The full weekend filter is independent.
+    const reserved = new Set([...data.today.preview, ...data.weekend.preview].map((x) => x.event.id));
     const preview = filterOutPastItems(
-      data.week.preview.filter((item) => toIsoDateLocal(new Date(item.event.startTs)) !== todayIso),
+      data.week.preview.filter(
+        (item) => !reserved.has(item.event.id) && toIsoDateLocal(new Date(item.event.startTs)) !== todayIso
+      ),
       now
     );
     const removed = data.week.preview.length - preview.length;
@@ -107,7 +121,11 @@ export function UpcomingEvents() {
 
   const weekendBucket = useMemo((): EventSectionBucket | null => {
     if (!data) return null;
-    const preview = filterOutPastItems(data.weekend.preview, now);
+    const todayIds = new Set(data.today.preview.map((x) => x.event.id));
+    const preview = filterOutPastItems(
+      data.weekend.preview.filter((x) => !todayIds.has(x.event.id)),
+      now
+    );
     const removed = data.weekend.preview.length - preview.length;
     return {
       ...data.weekend,
@@ -125,11 +143,15 @@ export function UpcomingEvents() {
     );
   }, [data, weekBucket, weekendBucket, now]);
 
-  const selected = allRows.find((row) => row.id === selectedId) ?? allRows[0] ?? null;
+  const visibleRows =
+    filter === "Today"
+      ? allRows.filter((row) => data?.today.preview.some((item) => item.event.id === row.id))
+      : allRows;
+  const selected = visibleRows.find((row) => row.id === selectedId) ?? visibleRows[0] ?? null;
 
   const showToday = filter === "All" || filter === "Today";
   const showWeek = filter === "All";
-  const showWeekend = filter === "All" || filter === "This weekend";
+  const showWeekend = filter === "All";
   const monthLabel = formatMonthLong(new Date());
   const showViewAllCalendar = useMemo(() => {
     if (!data || !weekBucket || !weekendBucket) {
@@ -141,10 +163,6 @@ export function UpcomingEvents() {
     if (showWeekend) hidden += weekendBucket.hidden;
     return hidden > 0;
   }, [data, showToday, showWeek, showWeekend, weekBucket, weekendBucket]);
-
-  if (isLoading || !data || !weekBucket || !weekendBucket) {
-    return <UpcomingEventsSkeleton />;
-  }
 
   return (
     <div className={styles.wrap} data-testid="upcoming-events">
@@ -162,58 +180,77 @@ export function UpcomingEvents() {
         ))}
       </div>
 
-      <div className={patternStyles.browseSplit}>
-        <div className={styles.listCol}>
-          {showToday ? (
-            <section className={styles.sectionBlock}>
-              <WeekBlockHeader
-                label="TODAY"
-                dateLabel={formatEventDate(new Date(`${todayIso}T12:00:00-07:00`))}
-              />
-              <ActiveEndedEventList
-                items={data.today.preview}
-                dayIso={todayIso}
+      {filter === "This weekend" ? (
+        <WeekendSchedule filters={search} />
+      ) : isLoading ? (
+        <UpcomingEventsSkeleton />
+      ) : !data || !weekBucket || !weekendBucket ? (
+        <div className={styles.loading} role="alert">
+          Events couldn’t load.{" "}
+          <button type="button" onClick={() => void refetch()}>
+            Retry
+          </button>
+        </div>
+      ) : (
+        <div className={patternStyles.browseSplit}>
+          <div className={styles.listCol}>
+            {showToday ? (
+              <section className={styles.sectionBlock}>
+                <WeekBlockHeader
+                  label="TODAY"
+                  dateLabel={formatEventDate(new Date(`${todayIso}T12:00:00-07:00`))}
+                />
+                <ActiveEndedEventList
+                  items={data.today.preview}
+                  selectedId={selectedId}
+                  onSelect={handleSelect}
+                />
+              </section>
+            ) : null}
+            {showWeek && weekBucket.preview.length > 0 ? (
+              <SectionBlock
+                label="NEXT 7 DAYS"
+                bucket={weekBucket}
                 selectedId={selectedId}
                 onSelect={handleSelect}
+                dateLabel={sectionDateLabel(weekBucket, "NEXT 7 DAYS")}
               />
-            </section>
-          ) : null}
-          {showWeek ? (
-            <SectionBlock
-              label="THIS WEEK"
-              bucket={weekBucket}
-              selectedId={selectedId}
-              onSelect={handleSelect}
-              dateLabel={sectionDateLabel(weekBucket, "THIS WEEK")}
-            />
-          ) : null}
-          {showWeekend ? (
-            <SectionBlock
-              label="THIS WEEKEND"
-              bucket={weekendBucket}
-              selectedId={selectedId}
-              onSelect={handleSelect}
-              dateLabel={sectionDateLabel(weekendBucket, "THIS WEEKEND")}
-            />
-          ) : null}
-          {showViewAllCalendar ? (
-            <div className={styles.viewAll}>
-              <Button
-                to="/calendar"
-                search={calendarSearchCurrent()}
-                variant="mustard"
-                size="md"
-                className={styles.viewAllBtn}
-              >
-                View Events all in {monthLabel} →
-              </Button>
-            </div>
-          ) : null}
+            ) : null}
+            {showWeekend && weekendBucket.preview.length > 0 ? (
+              <SectionBlock
+                label="THIS WEEKEND"
+                bucket={weekendBucket}
+                selectedId={selectedId}
+                onSelect={handleSelect}
+                dateLabel={sectionDateLabel(weekendBucket, "THIS WEEKEND")}
+              />
+            ) : null}
+            {showWeekend ? (
+              <div className={styles.viewAll}>
+                <Button to="/" search={{ scope: "weekend" }} hash="upcoming" variant="secondary" size="md">
+                  See all weekend events →
+                </Button>
+              </div>
+            ) : null}
+            {showViewAllCalendar ? (
+              <div className={styles.viewAll}>
+                <Button
+                  to="/calendar"
+                  search={calendarSearchCurrent()}
+                  variant="mustard"
+                  size="md"
+                  className={styles.viewAllBtn}
+                >
+                  View all events in {monthLabel} →
+                </Button>
+              </div>
+            ) : null}
+          </div>
+          <div className={patternStyles.detailCol}>
+            <UpcomingDetailPanel event={selected} />
+          </div>
         </div>
-        <div className={patternStyles.detailCol}>
-          <UpcomingDetailPanel event={selected} />
-        </div>
-      </div>
+      )}
     </div>
   );
 }

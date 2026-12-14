@@ -4,7 +4,7 @@ import type { DatePreset } from "@/lib/date-presets";
 import styles from "./EventMap.module.css";
 
 const DATE_CHIPS: Array<{ id: DatePreset; label: string }> = [
-  { id: "week", label: "This week" },
+  { id: "week", label: "Next 7 days" },
   { id: "tonight", label: "Tonight" },
   { id: "tomorrow", label: "Tomorrow" },
   { id: "weekend", label: "Weekend" }

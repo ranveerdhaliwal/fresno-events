@@ -1,14 +1,20 @@
+import { admission, confirmedFree } from "@fresno-events/shared";
 import type { Event } from "@fresno-events/shared";
 
-export type EventPriceFields = Pick<Event, "isFree" | "priceMin" | "priceMax" | "ticketUrl"> & {
+export type EventPriceFields = Pick<
+  Event,
+  "isFree" | "priceMin" | "priceMax" | "ticketUrl" | "externalUrl" | "descriptionText"
+> & {
   priceNotes?: string;
 };
 
 export function eventIsFree(event: EventPriceFields): boolean {
-  return event.isFree === true || (event.priceMin === 0 && event.priceMax === 0);
+  return confirmedFree(event);
 }
 
 function formatNumericPrice(event: EventPriceFields): string {
+  if (event.priceMin === 0 && (event.priceMax ?? 0) > 0) return `$0–$${event.priceMax}`;
+  if ((event.priceMin ?? 0) <= 0) return "";
   if (typeof event.priceMin === "number" && typeof event.priceMax === "number") {
     return event.priceMin === event.priceMax ? `$${event.priceMin}` : `$${event.priceMin}-${event.priceMax}`;
   }
@@ -20,6 +26,8 @@ function formatNumericPrice(event: EventPriceFields): string {
 
 /** List rows/cards: show $40+ when a range is stored; detail keeps full min–max. */
 function formatListNumericPrice(event: EventPriceFields): string {
+  if (event.priceMin === 0 && (event.priceMax ?? 0) > 0) return `$0–$${event.priceMax}`;
+  if ((event.priceMin ?? 0) <= 0) return "";
   if (typeof event.priceMin === "number" && typeof event.priceMax === "number") {
     return event.priceMin === event.priceMax ? `$${event.priceMin}` : `$${event.priceMin}+`;
   }
@@ -38,6 +46,8 @@ export function isListTicketPriceLabel(label: string): boolean {
 
 /** Label for list rows and cards. */
 export function formatListPrice(event: EventPriceFields): string {
+  if (admission(event) === "purchase") return "Purchase required";
+  if (admission(event) === "registration") return "Free · registration required";
   if (eventIsFree(event)) {
     return "Free";
   }
@@ -53,6 +63,8 @@ export function formatListPrice(event: EventPriceFields): string {
 
 /** Fuller copy for the event detail quick-facts block. */
 export function formatDetailPrice(event: EventPriceFields): string {
+  if (admission(event) === "purchase") return "Purchase required";
+  if (admission(event) === "registration") return "Free · registration required";
   if (eventIsFree(event)) {
     return "Free";
   }

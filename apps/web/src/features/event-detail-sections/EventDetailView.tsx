@@ -1,8 +1,11 @@
+import { eventImage } from "@/lib/event-image";
+import { SaveActions } from "@/features/discovery/SavedPage";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 
 import { AdSlot } from "@/components/AdSlot";
 import { Button } from "@/components/Button/Button";
+import { calendarExport } from "@/lib/calendar-export";
 import { EventShareCard } from "@/components/EventShareCard";
 import { EventTag } from "@/components/EventTag";
 import { PlaceholderImage } from "@/components/PlaceholderImage";
@@ -19,7 +22,12 @@ import { deriveTagline, eventIsFree, formatDetailPrice, toEventRowViewModel } fr
 import { heroImageFit, heroImagePadding } from "@/lib/hero-image.utils";
 import { formatVenueAddressLine } from "@/lib/venue-display.utils";
 import { resolvePublicEventTags } from "@/lib/public-event-tags.utils";
-import { buildEventIntroSentence, buildGoogleMapsSearchUrl, formatCategoryLabel, stripVenueCountrySuffix } from "@fresno-events/shared";
+import {
+  buildEventIntroSentence,
+  buildGoogleMapsSearchUrl,
+  formatCategoryLabel,
+  stripVenueCountrySuffix
+} from "@fresno-events/shared";
 import { resolveMediaUrl } from "@/lib/media-url";
 import { formatCountdownLabel, formatEventDate, formatShortTime, toIsoDateLocal } from "@/lib/event-time";
 import { paletteKeyForCategory } from "@/lib/image-palette";
@@ -33,7 +41,7 @@ export function EventDetailView({ data }: { data: EventDetailResult }) {
   const { detail } = data;
   const { event, venue, heroImage } = detail;
   const paletteKey = paletteKeyForCategory(event.category, event.id);
-  const imageUrl = resolveMediaUrl(heroImage?.cdnUrl ?? null);
+  const imageUrl = resolveMediaUrl(eventImage(event, heroImage?.cdnUrl));
   const tagline = deriveTagline(event);
   const publicTags = resolvePublicEventTags({ tags: event.tags, subcategories: event.subcategories });
   const dayIso = toIsoDateLocal(new Date(event.startTs));
@@ -54,6 +62,7 @@ export function EventDetailView({ data }: { data: EventDetailResult }) {
   const sourceUrl = event.externalUrl?.trim() || null;
   const originalUrl = sourceUrl ?? ticketUrl;
   const venueDisplayName = stripVenueCountrySuffix(venue.name);
+  const calendar = calendarExport(event, venue);
   const shareUrl = typeof globalThis.location !== "undefined" ? globalThis.location.href : "";
   const heroAlt = heroImage?.altText?.trim() || `${event.title} at ${venueDisplayName}`;
   const seoIntro = buildEventIntroSentence(event, venue);
@@ -267,8 +276,8 @@ export function EventDetailView({ data }: { data: EventDetailResult }) {
                     View original listing <ExternalLink size={14} aria-hidden />
                   </a>
                   <Text variant="body2" tone="mutedOnPage" as="p" className={styles.sourceNote}>
-                    Check the original listing for details we may have missed here, and to confirm
-                    pricing and whether the event is still on.
+                    Check the original listing for details we may have missed here, and to confirm pricing and
+                    whether the event is still on.
                   </Text>
                 </>
               ) : (
@@ -361,6 +370,25 @@ export function EventDetailView({ data }: { data: EventDetailResult }) {
               </div>
             </div>
           ) : null}
+          <SaveActions event={event} />
+          {calendar ? (
+            <section aria-label="Add to calendar">
+              <h3>Add to calendar</h3>
+              <a href={calendar.google} target="_blank" rel="noreferrer">
+                Google Calendar
+              </a>{" "}
+              ·{" "}
+              <a
+                href={"data:text/calendar;charset=utf-8," + encodeURIComponent(calendar.ics)}
+                download={event.slug + ".ics"}
+              >
+                Download ICS
+              </a>
+              <p>Saved dates won’t update automatically.{!event.endTs ? " End time unconfirmed." : ""}</p>
+            </section>
+          ) : (
+            <p>Calendar export requires a confirmed showtime.</p>
+          )}
           <EventShareCard title={event.title} url={shareUrl} />
           <AdSlot variant="side" />
         </aside>

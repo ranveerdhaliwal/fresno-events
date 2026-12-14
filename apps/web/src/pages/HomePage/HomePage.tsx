@@ -21,7 +21,7 @@ export function HomePage() {
         <FeaturedEvents />
         <AdSlot variant="banner-wide" />
         <TodayStrip />
-        <section className={styles.upcomingSection}>
+        <section id="upcoming" className={styles.upcomingSection}>
           <UpcomingEvents />
           <AdSlot variant="banner-footer" />
         </section>

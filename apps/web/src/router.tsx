@@ -1,6 +1,8 @@
+import { SavedPage } from "@/features/discovery/SavedPage";
 import { createRootRoute, createRoute, createRouter, redirect, useSearch } from "@tanstack/react-router";
 
 import { RootLayout } from "@/components/RootLayout";
+import { homeSearch, weekendSearch } from "@/features/discovery/WeekendPage";
 import { EventMapPage } from "@/features/event-map/EventMapPage";
 import { SearchPage } from "@/features/search/SearchPage";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
@@ -26,6 +28,7 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
+  validateSearch: homeSearch,
   component: HomePage
 });
 
@@ -59,6 +62,26 @@ const exploreRoute = createRoute({
   path: "/explore",
   beforeLoad: () => {
     throw redirect({ to: "/search", search: { q: "" } });
+  }
+});
+
+import { GuidePage } from "@/features/discovery/GuidePage";
+const freeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/free",
+  component: () => <GuidePage guide="free" />
+});
+const lightsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/guide/lights",
+  component: () => <GuidePage guide="lights" />
+});
+const weekendRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/this-weekend",
+  validateSearch: weekendSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: "/", search: { ...search, scope: "weekend" }, hash: "upcoming", replace: true });
   }
 });
 
@@ -111,14 +134,7 @@ const searchRoute = createRoute({
 const savedRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/saved",
-  component: () => (
-    <PlaceholderPage
-      eyebrow="Saved"
-      title="Your Fresno calendar."
-      description="Saved events start device-local for anonymous users and later sync with Supabase Auth accounts."
-      canonicalPath="/saved"
-    />
-  )
+  component: SavedPage
 });
 
 const settingsRoute = createRoute({
@@ -175,6 +191,9 @@ const routeTree = rootRoute.addChildren([
   calendarRoute,
   dayRoute,
   exploreRoute,
+  freeRoute,
+  lightsRoute,
+  weekendRoute,
   mapRoute,
   eventRoute,
   seriesRoute,
@@ -184,7 +203,12 @@ const routeTree = rootRoute.addChildren([
   savedRoute,
   settingsRoute,
   privacyRoute,
-  adminLayoutRoute.addChildren([adminIndexRoute, adminEventsListRoute, adminHomepageRoute, adminEventEditorRoute])
+  adminLayoutRoute.addChildren([
+    adminIndexRoute,
+    adminEventsListRoute,
+    adminHomepageRoute,
+    adminEventEditorRoute
+  ])
 ]);
 
 export const router = createRouter({
