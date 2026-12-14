@@ -1,3 +1,4 @@
+import {WeekendLink} from "@/features/discovery/WeekendLink";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -57,6 +58,7 @@ export function EventMapPage() {
           <Text variant="body2" tone="label" className={styles.meta}>
             {rows.length} events on map
           </Text>
+        <WeekendLink/>
         </header>
         {query.isLoading ? <EventMapPageSkeleton /> : null}
         {query.error ? (

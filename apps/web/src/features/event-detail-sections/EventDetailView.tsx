@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 
 import { AdSlot } from "@/components/AdSlot";
 import { Button } from "@/components/Button/Button";
+import {calendarExport} from "@/lib/calendar-export";
 import { EventShareCard } from "@/components/EventShareCard";
 import { EventTag } from "@/components/EventTag";
 import { PlaceholderImage } from "@/components/PlaceholderImage";
@@ -54,6 +55,7 @@ export function EventDetailView({ data }: { data: EventDetailResult }) {
   const sourceUrl = event.externalUrl?.trim() || null;
   const originalUrl = sourceUrl ?? ticketUrl;
   const venueDisplayName = stripVenueCountrySuffix(venue.name);
+  const calendar=calendarExport(event,venue);
   const shareUrl = typeof globalThis.location !== "undefined" ? globalThis.location.href : "";
   const heroAlt = heroImage?.altText?.trim() || `${event.title} at ${venueDisplayName}`;
   const seoIntro = buildEventIntroSentence(event, venue);
@@ -361,6 +363,11 @@ export function EventDetailView({ data }: { data: EventDetailResult }) {
               </div>
             </div>
           ) : null}
+          {calendar ? <section aria-label="Add to calendar">
+            <h3>Add to calendar</h3>
+            <a href={calendar.google} target="_blank" rel="noreferrer">Google Calendar</a> · <a href={"data:text/calendar;charset=utf-8,"+encodeURIComponent(calendar.ics)} download={event.slug+".ics"}>Download ICS</a>
+            <p>Saved dates won’t update automatically.{!event.endTs?" End time unconfirmed.":""}</p>
+          </section> : <p>Calendar export requires a confirmed showtime.</p>}
           <EventShareCard title={event.title} url={shareUrl} />
           <AdSlot variant="side" />
         </aside>

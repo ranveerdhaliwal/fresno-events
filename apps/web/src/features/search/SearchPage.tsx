@@ -1,3 +1,4 @@
+import {WeekendLink} from "@/features/discovery/WeekendLink";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -99,6 +100,7 @@ export function SearchPage() {
         <SectionTitle script="search" size="lg" scriptJoin="tight" className={styles.title ?? ""}>
           EVENTS
         </SectionTitle>
+        <WeekendLink/>
         <form onSubmit={handleSubmit}>
           <input
             className={styles.input}

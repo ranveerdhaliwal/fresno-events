@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, redirect, useSearch } from "@tanstack/react-router";
 
 import { RootLayout } from "@/components/RootLayout";
+import {WeekendPage,weekendSearch} from "@/features/discovery/WeekendPage";
 import { EventMapPage } from "@/features/event-map/EventMapPage";
 import { SearchPage } from "@/features/search/SearchPage";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
@@ -60,6 +61,11 @@ const exploreRoute = createRoute({
   beforeLoad: () => {
     throw redirect({ to: "/search", search: { q: "" } });
   }
+});
+
+const weekendRoute=createRoute({
+ getParentRoute:()=>rootRoute,path:"/this-weekend",component:WeekendPage,
+ validateSearch:weekendSearch
 });
 
 const mapRoute = createRoute({
@@ -175,6 +181,7 @@ const routeTree = rootRoute.addChildren([
   calendarRoute,
   dayRoute,
   exploreRoute,
+  weekendRoute,
   mapRoute,
   eventRoute,
   seriesRoute,

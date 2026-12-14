@@ -196,7 +196,8 @@ export function UpcomingEvents() {
               dateLabel={sectionDateLabel(weekendBucket, "THIS WEEKEND")}
             />
           ) : null}
-          {showViewAllCalendar ? (
+          {showWeekend ? <div className={styles.viewAll}><Button to="/this-weekend" variant="mustard" size="md">See all weekend events →</Button></div> : null}
+          {showViewAllCalendar && filter!=="This weekend" ? (
             <div className={styles.viewAll}>
               <Button
                 to="/calendar"
