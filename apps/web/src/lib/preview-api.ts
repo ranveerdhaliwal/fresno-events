@@ -32,11 +32,14 @@ export async function proxyPreview(request: Request) {
   target.search = url.search;
   let res: Response;
   try {
-    res = await fetch(target, { redirect: "error", headers: { Accept: "application/json" } });
+    res = await fetch(target, { redirect: "manual", headers: { Accept: "application/json" } });
   } catch {
     return Response.json({ ok: false, error: { message: "Preview API unavailable" } }, { status: 502 });
   }
-  if (!res.headers.get("content-type")?.includes("application/json"))
+  if (
+    (res.status >= 300 && res.status < 400) ||
+    !res.headers.get("content-type")?.includes("application/json")
+  )
     return Response.json({ ok: false, error: { message: "Preview API unavailable" } }, { status: 502 });
   return new Response(res.body, {
     status: res.status,

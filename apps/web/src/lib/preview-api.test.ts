@@ -37,7 +37,7 @@ it("forwards only public read paths and preserves the query without credentials"
   expect(f).toHaveBeenCalledTimes(1);
   const [url, opts] = f.mock.calls[0]!;
   expect(url.href).toBe("https://api.whatupfresno.com/events/plan/status?ids=one");
-  expect(opts).toEqual({ redirect: "error", headers: { Accept: "application/json" } });
+  expect(opts).toEqual({ redirect: "manual", headers: { Accept: "application/json" } });
 });
 
 import { readPreviewWindow } from "../services/preview-window";
@@ -106,4 +106,19 @@ it("checks saved slugs when the preview points to the pre-merge API", async () =
   } finally {
     vi.unstubAllEnvs();
   }
+});
+it("rejects upstream redirects instead of passing the browser to another host", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async () =>
+        new Response("{}", {
+          status: 302,
+          headers: { "Content-Type": "application/json", Location: "https://example.org/" }
+        })
+    )
+  );
+  const res = await proxyPreview(new Request(origin + "/preview-api/events"));
+  expect(res.status).toBe(502);
+  expect(res.headers.get("Location")).toBeNull();
 });
