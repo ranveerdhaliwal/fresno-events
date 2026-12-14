@@ -1,4 +1,3 @@
-import { WeekendLink } from "@/features/discovery/WeekendLink";
 import { PageChrome } from "@/components/PageChrome";
 import { Text } from "@/components/Text";
 import { AdSlot } from "@/components/AdSlot";
@@ -22,7 +21,6 @@ export function HomePage() {
         <FeaturedEvents />
         <AdSlot variant="banner-wide" />
         <TodayStrip />
-        <WeekendLink />
         <section id="upcoming" className={styles.upcomingSection}>
           <UpcomingEvents />
           <AdSlot variant="banner-footer" />
