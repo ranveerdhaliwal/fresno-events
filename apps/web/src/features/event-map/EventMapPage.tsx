@@ -1,4 +1,6 @@
-import {WeekendLink} from "@/features/discovery/WeekendLink";
+import { areas, inArea } from "@/lib/area";
+import { eventIsFree } from "@/lib/event-price.utils";
+import { WeekendLink } from "@/features/discovery/WeekendLink";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -30,6 +32,8 @@ export function EventMapPage() {
   const [datePreset, setDatePreset] = useState<DatePreset>(initialFilters.datePreset ?? "week");
 
   useSeoHead(buildMapSeo());
+  const [area, setArea] = useState("");
+  const [free, setFree] = useState(false);
   const day = usePacificDay();
   const query = useQuery({
     queryKey: ["event-map", day, datePreset],
@@ -39,8 +43,10 @@ export function EventMapPage() {
 
   const matches = useMemo(() => {
     const base = filterOutPastItems(query.data?.items ?? []);
-    return filterEventsForMap(base, { q, datePreset });
-  }, [query.data?.items, q, datePreset]);
+    return filterEventsForMap(base, { q, datePreset }).filter(
+      ({ event, venue }) => inArea(venue, area) && (!free || eventIsFree(event))
+    );
+  }, [query.data?.items, q, datePreset, area, free]);
 
   const filteredItems = useMemo(
     () => matches.filter(({ venue }) => venue.lat != null && venue.lng != null),
@@ -58,7 +64,7 @@ export function EventMapPage() {
           <Text variant="body2" tone="label" className={styles.meta}>
             {rows.length} events on map
           </Text>
-        <WeekendLink/>
+          <WeekendLink />
         </header>
         {query.isLoading ? <EventMapPageSkeleton /> : null}
         {query.error ? (
@@ -68,6 +74,17 @@ export function EventMapPage() {
         ) : null}
         {query.data ? (
           <div className={styles.body}>
+            <div className={styles.filterChips}>
+              <select aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)}>
+                <option value="">All areas</option>
+                {areas.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+              <label className={styles.meta}>
+                <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} /> Free
+              </label>
+            </div>
             <EventMapFilters
               q={q}
               datePreset={datePreset}

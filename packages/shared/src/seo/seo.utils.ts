@@ -1,3 +1,4 @@
+import { confirmedFree } from "../admission.js";
 import type { Event, EventCategory, EventStatus, Venue } from "../index.js";
 
 export const SITE_ORIGIN = "https://whatupfresno.com";
@@ -326,7 +327,7 @@ function buildEventOffer(
   eventUrl: string
 ): Record<string, unknown> | null {
   const purchaseUrl = event.ticketUrl ?? event.externalUrl ?? eventUrl;
-  if (event.isFree) {
+  if (confirmedFree(event)) {
     return {
       "@type": "Offer",
       price: 0,
@@ -341,7 +342,7 @@ function buildEventOffer(
   }
 
   const price = event.priceMin ?? event.priceMax;
-  if (price == null) {
+  if (price == null || price <= 0) {
     return null;
   }
 

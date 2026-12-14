@@ -1,3 +1,5 @@
+import { areas, inArea } from "@/lib/area";
+import { eventCategories } from "@fresno-events/shared";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch, useNavigate } from "@tanstack/react-router";
@@ -20,7 +22,14 @@ import { listWeekEvents } from "@/services/events.service";
 import { eventIsFree } from "@/lib/event-price.utils";
 import styles from "./Discovery.module.css";
 
-type Options = { friday?: string; day?: string; free?: boolean; category?: string; view?: "map" };
+type Options = {
+  area?: string;
+  friday?: string;
+  day?: string;
+  free?: boolean;
+  category?: string;
+  view?: "map";
+};
 export function weekendSearch(raw: Record<string, unknown>): Options {
   const out: Options = {};
   const friday = String(raw.friday);
@@ -31,6 +40,7 @@ export function weekendSearch(raw: Record<string, unknown>): Options {
   )
     out.friday = friday;
   if (typeof raw.day === "string" && ["Fri", "Sat", "Sun"].includes(raw.day)) out.day = raw.day;
+  if (typeof raw.area === "string" && areas.includes(raw.area)) out.area = raw.area;
   if (raw.view === "map") out.view = "map";
   if (raw.free === true || raw.free === "true") out.free = true;
   if (typeof raw.category === "string" && /^[a-z_]{2,20}$/.test(raw.category)) out.category = raw.category;
@@ -96,8 +106,10 @@ export function WeekendPage() {
   });
   const items = (query.data?.items ?? [])
     .filter(
-      ({ event }) =>
-        (!filters.free || eventIsFree(event)) && (!filters.category || filters.category === event.category)
+      ({ event, venue }) =>
+        inArea(venue, filters.area) &&
+        (!filters.free || eventIsFree(event)) &&
+        (!filters.category || filters.category === event.category)
     )
     .sort(
       (a, b) =>
@@ -191,10 +203,35 @@ export function WeekendPage() {
               >
                 {filters.view ? "List" : "Map"}
               </button>
-              <button onClick={() => change({ day: null, category: null, free: false, view: null })}>
-                Reset
+              <select
+                aria-label="Area"
+                value={filters.area ?? ""}
+                onChange={(e) => change({ area: e.target.value })}
+              >
+                <option value="">All areas</option>
+                {areas.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Category"
+                value={filters.category ?? ""}
+                onChange={(e) => change({ category: e.target.value })}
+              >
+                <option value="">All categories</option>
+                {eventCategories.map((x) => (
+                  <option key={x} value={x}>
+                    {x.replace("_", " ")}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => change({ day: null, area: null, category: null, free: false, view: null })}
+              >
+                Reset ({[filters.day, filters.area, filters.free, filters.category].filter(Boolean).length})
               </button>
             </div>
+            {filters.area && <small>Only venues with reviewed addresses and map pins are included.</small>}
             {!visible.length ? <p>No matches. Try another day or reset the filters.</p> : null}
             {filters.view ? (
               <>

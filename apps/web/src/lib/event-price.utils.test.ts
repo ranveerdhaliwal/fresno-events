@@ -11,12 +11,16 @@ import {
 } from "./event-price.utils";
 
 describe("event-price.utils", () => {
-  const base = getMockEventList()[0]!.event;
+  const base = {...getMockEventList()[0]!.event, externalUrl:"https://example.org/organizer"};
 
-  it("detects free from isFree or zero prices", () => {
-    expect(eventIsFree({ ...base, isFree: true })).toBe(true);
-    expect(eventIsFree({ ...base, isFree: false, priceMin: 0, priceMax: 0 })).toBe(true);
-    expect(eventIsFree({ ...base, isFree: false, priceMin: 25, priceMax: 50 })).toBe(false);
+  it("requires explicit evidence and distinguishes mandatory costs",()=>{
+    const zero={priceMin:0,priceMax:0,isFree:true};
+    expect(eventIsFree(zero)).toBe(false);
+    expect(eventIsFree({...base,...zero})).toBe(true);
+    expect(eventIsFree({...base,...zero,isFree:false})).toBe(false);
+    expect(eventIsFree({...base,...zero,priceMax:5})).toBe(false);
+    expect(formatDetailPrice({...base,...zero,priceNotes:"Two drink minimum"})).toBe("Purchase required");
+    expect(formatListPrice({...base,...zero,priceNotes:"Registration required"})).toBe("Free · registration required");
   });
 
   it("formats list price as Free, dollars, or ticket hint", () => {

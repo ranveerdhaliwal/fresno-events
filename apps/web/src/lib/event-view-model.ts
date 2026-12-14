@@ -174,7 +174,7 @@ export function toFeatureCardViewModel(item: EventListItem, now = new Date()): F
     paletteKey,
     paletteGradient: gradientForPalette(paletteKey),
     imageUrl: resolveMediaUrl(heroImage?.cdnUrl ?? null),
-    isFree: Boolean(event.isFree)
+    isFree: eventIsFree(event)
   };
 }
 
