@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { pacificTodayIso } from "@fresno-events/shared";
 
 import { ForwardDayStrip } from "@/components/DayStrip/ForwardDayStrip";
+import { Skeleton } from "@/components/Skeleton";
 import { Text } from "@/components/Text";
 import { formatEventDate, toIsoDateLocal } from "@/lib/event-time";
 
@@ -11,7 +12,7 @@ import styles from "./TodayStrip.module.css";
 
 export function TodayStrip() {
   const navigate = useNavigate();
-  const { data } = useForwardDayEvents();
+  const { data, isLoading, refetch } = useForwardDayEvents();
   const today = new Date();
   const todayIso = pacificTodayIso(today);
 
@@ -42,13 +43,23 @@ export function TodayStrip() {
           {formatEventDate(today)} · Fresno, CA
         </Text>
       </div>
-      <ForwardDayStrip
-        selectedIso={todayIso}
-        eventCounts={tilesCounts}
-        onSelectDate={(iso) => {
-          void navigate({ to: "/day/$date", params: { date: iso } });
-        }}
-      />
+      {data ? (
+        <ForwardDayStrip
+          selectedIso={todayIso}
+          eventCounts={tilesCounts}
+          onSelectDate={(iso) => {
+            void navigate({ to: "/day/$date", params: { date: iso } });
+          }}
+        />
+      ) : isLoading ? (
+        <div aria-busy="true" aria-label="Loading event counts">
+          <Skeleton height={94} width="100%" />
+        </div>
+      ) : (
+        <button className={styles.sub} onClick={() => void refetch()}>
+          Retry loading dates
+        </button>
+      )}
     </section>
   );
 }

@@ -75,7 +75,7 @@ function SectionBlock({
 }
 
 export function UpcomingEvents() {
-  const { data, isLoading } = useEventSections();
+  const { data, isLoading, refetch } = useEventSections();
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const search = homeSearch(useSearch({ strict: false }));
@@ -164,7 +164,6 @@ export function UpcomingEvents() {
     return hidden > 0;
   }, [data, showToday, showWeek, showWeekend, weekBucket, weekendBucket]);
 
-  if (filter !== "This weekend" && (isLoading || !data)) return <UpcomingEventsSkeleton />;
   return (
     <div className={styles.wrap} data-testid="upcoming-events">
       <div className={styles.toolbar}>
@@ -183,7 +182,16 @@ export function UpcomingEvents() {
 
       {filter === "This weekend" ? (
         <WeekendSchedule filters={search} />
-      ) : !data || !weekBucket || !weekendBucket ? null : (
+      ) : isLoading ? (
+        <UpcomingEventsSkeleton />
+      ) : !data || !weekBucket || !weekendBucket ? (
+        <div className={styles.loading} role="alert">
+          Events couldn’t load.{" "}
+          <button type="button" onClick={() => void refetch()}>
+            Retry
+          </button>
+        </div>
+      ) : (
         <div className={patternStyles.browseSplit}>
           <div className={styles.listCol}>
             {showToday ? (
