@@ -132,6 +132,7 @@ scheduled_emit_cursor_review() {
     echo "  - relink: preview by default; apply requires INGEST_SCHEDULED_APPLY_RELINK=1 after reviewing the plan"
     echo "  - orphan cleanup: preview by default; apply requires INGEST_SCHEDULED_APPLY_ORPHANS=1 and the deletion cap"
     echo "  - event-quality: full pending/published duplicate, series, coordinate and venue checks; inspect the quality JSON"
+    echo "  - coverage: inspect quality JSON coverage.status, linkedMoves, pilots and results. Unknown means retry. Verify all leads with organizers first."
     echo "After maintenance: agent runbook (INGEST_LOCAL_OPS.md) → pre-approve-audit → summary for user → bulk-approve only after user OK"
     echo ""
     echo "Step results:"

@@ -1,0 +1,247 @@
+{
+  "tig": {
+    "id": "d77d244a-6c58-4927-bd32-1adce0ef687b",
+    "slug": "tig-notaro-out-of-nowhere-2026-11-14-1930",
+    "start_ts": "2027-02-06T03:30:00+00:00",
+    "ticket_url": "https://www.ticketmaster.com/tig-notaro-out-of-nowhere-fresno-california-02-05-2027/event/1C006497B67383EF"
+  },
+  "published": [
+    {
+      "feedId": "f2bd9ce67542696a",
+      "source": "https://southofshawbeer.com/events",
+      "event": "5cbebdd4-4e1e-447c-9119-03b044c581db",
+      "slug": "tuesday-trivia-at-south-of-shaw-2026-12-15-1900",
+      "start": "2026-12-16T03:00:00+00:00",
+      "venue": "South of Shaw Beer Company"
+    },
+    {
+      "feedId": "f757ef71e53d5556",
+      "source": "https://summerfoxbrewing.com/calendar/public-calendar/",
+      "event": "8665b7d0-b8b8-4236-abc1-64e1309d4dfb",
+      "slug": "bingo-at-summer-fox-clovis-2026-12-15-1900",
+      "start": "2026-12-16T03:00:00+00:00",
+      "venue": "Summer Fox Brewing - Clovis"
+    },
+    {
+      "feedId": "c930997d55558fe9",
+      "source": "https://summerfoxbrewing.com/calendar/public-calendar/",
+      "event": "070bf9ed-148f-41f9-8833-3d2555af058f",
+      "slug": "trivia-at-summer-fox-fresno-2026-12-16-1900",
+      "start": "2026-12-17T03:00:00+00:00",
+      "venue": "Summer Fox Brewing Company - Fresno"
+    },
+    {
+      "feedId": "08aeb80303572dc7",
+      "source": "https://summerfoxbrewing.com/calendar/public-calendar/",
+      "event": "fb8a103f-cd3d-4a5d-8bf1-c2d674009ae9",
+      "slug": "karaoke-at-summer-fox-fresno-2026-12-19-1900",
+      "start": "2026-12-20T03:00:00+00:00",
+      "venue": "Summer Fox Brewing Company - Fresno"
+    },
+    {
+      "feedId": "684d3f067da2313e",
+      "source": "https://summerfoxbrewing.com/calendar/public-calendar/",
+      "event": "082113fb-2125-4e57-9c0a-b445328c35d1",
+      "slug": "karaoke-at-summer-fox-clovis-2026-12-19-1900",
+      "start": "2026-12-20T03:00:00+00:00",
+      "venue": "Summer Fox Brewing - Clovis"
+    },
+    {
+      "feedId": "768a0392ad546cc7",
+      "source": "https://gazebogardens1922.com/calendar/live-music-calendar/",
+      "event": "5a325cca-4950-460b-b495-fd40f4e9e39c",
+      "slug": "the-jazz-cru-at-gazebo-gardens-2026-12-17-1800",
+      "start": "2026-12-18T02:00:00+00:00",
+      "venue": "Gazebo Gardens"
+    },
+    {
+      "feedId": "e01f389d8061319f",
+      "source": "https://gazebogardens1922.com/calendar/live-music-calendar/",
+      "event": "656a9ea2-283c-44b9-9a0a-70ecb654b5e0",
+      "slug": "babybee-and-the-goodfellas-at-gazebo-gardens-2026-12-18-1800",
+      "start": "2026-12-19T02:00:00+00:00",
+      "venue": "Gazebo Gardens"
+    },
+    {
+      "feedId": "a650a493e0a5beb6",
+      "source": "https://gazebogardens1922.com/calendar/live-music-calendar/",
+      "event": "e784a45b-6f41-43fc-9b09-9e831cfda3e5",
+      "slug": "fritzoe-at-gazebo-gardens-2026-12-19-1800",
+      "start": "2026-12-20T02:00:00+00:00",
+      "venue": "Gazebo Gardens"
+    },
+    {
+      "feedId": "fba550a508f8d95d",
+      "source": "https://gazebogardens1922.com/calendar/live-music-calendar/",
+      "event": "069d8e55-39ee-4e27-8814-14c756516b29",
+      "slug": "p46-at-gazebo-gardens-2026-12-26-1800",
+      "start": "2026-12-27T02:00:00+00:00",
+      "venue": "Gazebo Gardens"
+    },
+    {
+      "feedId": "d1fd1f651e123874",
+      "source": "https://rogerrockas.com/shows/categories/roger-rockas/shrek-the-musical/",
+      "event": "bc3e17a8-58a3-4d5d-8bd0-c45d1cac02c5",
+      "slug": "shrek-the-musical-2026-12-17-1930",
+      "start": "2026-12-18T03:30:00+00:00",
+      "venue": "Roger Rocka's Dinner Theater"
+    },
+    {
+      "feedId": "fadfd414c030cf93",
+      "source": "https://gcplayers.com/see-a-show/",
+      "event": "90b13bab-f20e-4e7a-a753-802aa0404bbf",
+      "slug": "little-women-a-victorian-christmas-2026-12-17-1930",
+      "start": "2026-12-18T03:30:00+00:00",
+      "venue": "2nd Space Theatre"
+    },
+    {
+      "feedId": "88015dde7467db55",
+      "source": "https://gcplayers.com/see-a-show/",
+      "event": "21349eac-7370-463a-94a6-e676f6579dde",
+      "slug": "sherlock-holmes-and-the-adventure-of-the-fallen-souffle-2027-01-02-2000",
+      "start": "2027-01-03T04:00:00+00:00",
+      "venue": "2nd Space Theatre"
+    },
+    {
+      "feedId": "1c5dc40bc180be7d",
+      "source": "https://www.valleyhistory.org/christmas-at-kearney",
+      "event": "93f504ed-0e5f-472c-948a-0b4eb518b5f1",
+      "slug": "christmas-at-kearney-sounds-of-the-season-2026-12-18-1200",
+      "start": "2026-12-18T20:00:00+00:00",
+      "venue": "Kearney Mansion Museum"
+    },
+    {
+      "feedId": "1c5dc40bc180be7d",
+      "source": "https://www.valleyhistory.org/christmas-at-kearney",
+      "event": "3e450962-ca75-4fae-8279-be3c1e6c4e37",
+      "slug": "christmas-at-kearney-sounds-of-the-season-2026-12-18-1330",
+      "start": "2026-12-18T21:30:00+00:00",
+      "venue": "Kearney Mansion Museum"
+    },
+    {
+      "feedId": "1c5dc40bc180be7d",
+      "source": "https://www.valleyhistory.org/christmas-at-kearney",
+      "event": "7de5bb4e-3a23-4b59-b431-9cae17ad3cbb",
+      "slug": "christmas-at-kearney-sounds-of-the-season-2026-12-18-1500",
+      "start": "2026-12-18T23:00:00+00:00",
+      "venue": "Kearney Mansion Museum"
+    },
+    {
+      "feedId": "a21ccea8838f257a",
+      "source": "https://www.clovisca.gov/tourism/events/holidays_in_clovis/horse-drawn_carriages.php",
+      "event": "69206d62-037f-43fe-af03-3fbb9b1ac8fb",
+      "slug": "holiday-horse-carriage-rides-in-old-town-clovis-2026-12-18-1300",
+      "start": "2026-12-18T21:00:00+00:00",
+      "venue": "Old Town Clovis Carriage Pickup"
+    },
+    {
+      "feedId": "a21ccea8838f257a",
+      "source": "https://www.clovisca.gov/tourism/events/holidays_in_clovis/horse-drawn_carriages.php",
+      "event": "c79b091d-5b00-423c-b934-90d3bd863815",
+      "slug": "holiday-horse-carriage-rides-in-old-town-clovis-2026-12-19-1300",
+      "start": "2026-12-19T21:00:00+00:00",
+      "venue": "Old Town Clovis Carriage Pickup"
+    },
+    {
+      "feedId": "a21ccea8838f257a",
+      "source": "https://www.clovisca.gov/tourism/events/holidays_in_clovis/horse-drawn_carriages.php",
+      "event": "96f73cde-f360-4e5a-a862-b8ce98ddf108",
+      "slug": "holiday-horse-carriage-rides-in-old-town-clovis-2026-12-20-1300",
+      "start": "2026-12-20T21:00:00+00:00",
+      "venue": "Old Town Clovis Carriage Pickup"
+    },
+    {
+      "feedId": "1b59cb25d4e12326",
+      "source": "https://runsignup.com/Race/CA/Clovis/ClovisRudolphRun",
+      "event": "952038ee-ba51-4029-bf23-3abbba1cd224",
+      "slug": "clovis-rudolph-run-2026-12-19-1000",
+      "start": "2026-12-19T18:00:00+00:00",
+      "venue": "California Health Sciences University"
+    },
+    {
+      "feedId": "4f0d4aa01c3fa857",
+      "source": "https://runsignup.com/Race/CA/Clovis/ClovisNewYearsDay5k",
+      "event": "2647e23a-ade7-4ed0-a5c5-91361e5b060e",
+      "slug": "clovis-new-year-s-day-5k-2027-01-01-1000",
+      "start": "2027-01-01T18:00:00+00:00",
+      "venue": "California Health Sciences University"
+    },
+    {
+      "feedId": "66059b91d6874f5f",
+      "source": "https://arteamericas.org/event/bilingual-storytime-12-19-26/",
+      "event": "3b75c4ed-a432-44be-bd73-0908fdc06c6c",
+      "slug": "bilingual-storytime-at-the-consulate-of-mexico-2026-12-19-1000",
+      "start": "2026-12-19T18:00:00+00:00",
+      "venue": "Consulate of Mexico in Fresno"
+    },
+    {
+      "feedId": "ddb88f8976959b6e",
+      "source": "https://www.ticketor.com/fresnomonsters/tickets/ontario-jr-reign-vs-fresno-monsters-366239",
+      "event": "883b0234-7290-46fd-83ed-c2424eaf2994",
+      "slug": "fresno-monsters-vs-ontario-jr-reign-2027-01-08-1800",
+      "start": "2027-01-09T02:00:00+00:00",
+      "venue": "Gateway Ice Center"
+    },
+    {
+      "feedId": "c5c7391d665a3aee",
+      "source": "https://www.ticketor.com/fresnomonsters/tickets/ontario-jr-reign-vs-fresno-monsters-366240",
+      "event": "0b39bf5c-4819-4941-b1e8-df8af2268746",
+      "slug": "fresno-monsters-vs-ontario-jr-reign-2027-01-09-1700",
+      "start": "2027-01-10T01:00:00+00:00",
+      "venue": "Gateway Ice Center"
+    },
+    {
+      "feedId": "9454b65c6e388b52",
+      "source": "https://runsignup.com/Race/CA/Fresno/DiaDeReyes",
+      "event": "1ff7ac54-7614-4bb7-9af9-ea5ff175be12",
+      "slug": "dia-de-los-reyes-magos-half-marathon-and-5k-2027-01-09-0800",
+      "start": "2027-01-09T16:00:00+00:00",
+      "venue": "Woodward Park - Shinzen Activity Area"
+    },
+    {
+      "feedId": "543cd170ca478b1d",
+      "source": "https://keyboardconcerts.org/concerts/season-55/raul-prieto-ramirez/",
+      "event": "8f0a170d-cac1-4812-b5a9-a18b8e53a527",
+      "slug": "keyboard-concerts-raul-prieto-ramirez-2027-01-10-1500",
+      "start": "2027-01-10T23:00:00+00:00",
+      "venue": "Fresno State Concert Hall"
+    }
+  ],
+  "held": [
+    {
+      "feedId": "bf044810c3e3f15c",
+      "url": "https://www.sierravistamall.com/events",
+      "reason": "Confirm Santa photo session times, separate from mall hours."
+    },
+    {
+      "feedId": "01ff3ed145201463",
+      "url": "https://www.fresnoartmuseum.org/exhibitions/current-exhibitions",
+      "reason": "Ongoing exhibition, not a December 17 opening."
+    },
+    {
+      "feedId": "3a1f400af24bf28f",
+      "url": "https://www.fresnoartmuseum.org/exhibitions/current-exhibitions",
+      "reason": "Ongoing exhibition, not a December 17 opening."
+    },
+    {
+      "feedId": "699e2ce8c84afce1",
+      "url": "https://www.fresnoartmuseum.org/exhibitions/current-exhibitions",
+      "reason": "Ongoing exhibition, not a December 17 opening."
+    },
+    {
+      "feedId": "b0683b492a861b04",
+      "url": "https://www.fresnoartmuseum.org/exhibitions/current-exhibitions",
+      "reason": "Ongoing exhibit with a disputed final date. Museum lists June 27."
+    },
+    {
+      "feedId": "ab97925e54db6ca8",
+      "url": "https://www.fresnoartscouncil.org/programs/arthop",
+      "reason": "Confirm participating sites and a usable location for each."
+    },
+    {
+      "feedId": "8d74c2b9ec648afb",
+      "url": "https://oldtownclovis.org/events/",
+      "reason": "Merchants close at 9 PM, but the event start is not specified."
+    }
+  ]
+}
