@@ -1,3 +1,4 @@
+import { isPreview, publicApiUrl } from "@/lib/preview-api";
 import type { Event } from "@fresno-events/shared";
 import { canonicalUrl } from "@fresno-events/shared";
 export type Saved = Pick<Event, "id" | "title" | "slug" | "startTs">;
@@ -38,12 +39,36 @@ export type Update = {
   slug?: string;
   startTs?: string;
 };
-export async function checkSaved(ids: string[], signal: AbortSignal): Promise<Update[]> {
+export async function checkSaved(items: Saved[], signal: AbortSignal): Promise<Update[]> {
+  const ids = items.map((item) => item.id);
   const origin = import.meta.env.VITE_API_URL?.trim();
   if (!origin) throw Error("Connect to check dates.");
-  const url = new URL("/events/plan/status", origin);
+  const url = publicApiUrl("/events/plan/status", origin);
   url.searchParams.set("ids", ids.join(","));
   const response = await fetch(url, { signal, cache: "no-store" });
+  // Older deployments have a public slug resolver, including merge aliases.
+  // A missing page cannot prove cancellation, so label it unavailable.
+  if (response.status === 404 && isPreview()) {
+    return Promise.all(
+      items.map(async ({ id, slug }) => {
+        const detail = await fetch(publicApiUrl("/events/" + encodeURIComponent(slug), origin), {
+          signal,
+          cache: "no-store"
+        });
+        if (detail.status === 404) return { id, status: "unavailable" };
+        if (!detail.ok) throw Error("Could not check saved dates");
+        const { event } = (await detail.json()).data;
+        return {
+          id,
+          canonicalId: event.id,
+          status: event.status,
+          title: event.title,
+          slug: event.slug,
+          startTs: event.startTs
+        };
+      })
+    );
+  }
   if (!response.ok) throw Error("Could not check saved dates");
   const payload = await response.json();
   if (!payload.ok || !Array.isArray(payload.data)) throw Error("Could not check saved dates");

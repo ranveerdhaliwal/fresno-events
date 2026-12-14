@@ -55,7 +55,7 @@ export function SavedPage() {
   const [message, setMessage] = useState("");
   const query = useQuery({
     queryKey: ["saved", ids],
-    queryFn: ({ signal }) => checkSaved(ids, signal),
+    queryFn: ({ signal }) => checkSaved(items, signal),
     enabled: ids.length > 0,
     staleTime: 0,
     refetchOnWindowFocus: true

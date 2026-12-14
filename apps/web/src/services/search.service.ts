@@ -1,3 +1,4 @@
+import { publicApiUrl } from "@/lib/preview-api";
 import type { ApiResponse, SearchResponse } from "@fresno-events/shared";
 
 function getApiUrl() {
@@ -19,7 +20,7 @@ export async function searchAll(
     params.set("limit", String(options.limit));
   }
 
-  const response = await fetch(new URL(`/search?${params}`, apiUrl), {
+  const response = await fetch(publicApiUrl(`/search?${params}`, apiUrl), {
     headers: { Accept: "application/json" },
     ...(options?.signal ? { signal: options.signal } : {})
   });

@@ -1,4 +1,7 @@
+import { readPreviewWindow } from "./preview-window";
+import { isPreview, publicApiUrl } from "@/lib/preview-api";
 import {
+  buildSection,
   resolvePacificDateWindow,
   pacificStartOfDay,
   pacificEndOfDay,
@@ -44,7 +47,7 @@ export async function listWeekEvents(options: {
     from: options.from,
     until: options.until,
     ongoing: true,
-    ...(options.guide ? {guide:options.guide}:{}),
+    ...(options.guide ? { guide: options.guide } : {}),
     limit: options.limit ?? 50,
     ...(options.signal ? { signal: options.signal } : {})
   });
@@ -67,7 +70,7 @@ export async function listSeriesEvents(seriesId: string, signal?: AbortSignal): 
   }
 
   try {
-    const url = new URL("/events", apiUrl);
+    const url = publicApiUrl("/events", apiUrl);
     url.searchParams.set("series_id", seriesId);
     url.searchParams.set("limit", "50");
     const items: EventListItem[] = [];
@@ -93,6 +96,7 @@ export async function listSeriesEvents(seriesId: string, signal?: AbortSignal): 
       generatedAt
     };
   } catch (error) {
+    if (isPreview()) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
       throw error;
     }
@@ -109,7 +113,21 @@ export async function getEventSections(
   }
 
   try {
-    const response = await fetch(new URL("/events/sections", apiUrl), createRequestInit(signal));
+    if (isPreview()) {
+      const now = new Date();
+      const week = resolvePacificDateWindow("thisWeek", now);
+      const weekend = resolvePacificDateWindow("thisWeekend", now);
+      const from = new Date(Math.min(+week.from, +weekend.from));
+      const { items } = await listWeekEvents({ from, until: week.until, ...(signal ? { signal } : {}) });
+      return {
+        source: "api",
+        generatedAt: now.toISOString(),
+        today: buildSection(items, "today", now),
+        week: buildSection(items, "thisWeek", now),
+        weekend: buildSection(items, "thisWeekend", now)
+      };
+    }
+    const response = await fetch(publicApiUrl("/events/sections", apiUrl), createRequestInit(signal));
     if (!response.ok) {
       throw new Error(`Sections API responded with ${response.status}`);
     }
@@ -119,6 +137,7 @@ export async function getEventSections(
     }
     return { ...payload.data, source: "api" };
   } catch (error) {
+    if (isPreview()) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
       throw error;
     }
@@ -136,7 +155,7 @@ export async function getCalendarMonth(
     throw new Error("The calendar API is not configured.");
   }
 
-  const url = new URL("/events/calendar", apiUrl);
+  const url = publicApiUrl("/events/calendar", apiUrl);
   url.searchParams.set("year", String(year));
   url.searchParams.set("month", String(month));
   const response = await fetch(url, createRequestInit(signal));
@@ -156,7 +175,7 @@ export async function getVenueDetail(slug: string, signal?: AbortSignal) {
     throw new Error("Venue detail requires API");
   }
 
-  const response = await fetch(new URL(`/venues/${slug}`, apiUrl), createRequestInit(signal));
+  const response = await fetch(publicApiUrl(`/venues/${slug}`, apiUrl), createRequestInit(signal));
   if (!response.ok) {
     throw new Error(`Venue API responded with ${response.status}`);
   }
@@ -175,7 +194,7 @@ export async function getEventDetail(slug: string, signal?: AbortSignal): Promis
   }
 
   try {
-    const response = await fetch(new URL(`/events/${slug}`, apiUrl), createRequestInit(signal));
+    const response = await fetch(publicApiUrl(`/events/${slug}`, apiUrl), createRequestInit(signal));
 
     if (!response.ok) {
       throw new Error(`Event API responded with ${response.status}`);
@@ -200,6 +219,7 @@ export async function getEventDetail(slug: string, signal?: AbortSignal): Promis
       generatedAt: new Date().toISOString()
     };
   } catch (error) {
+    if (isPreview()) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
       throw error;
     }
@@ -223,7 +243,7 @@ export async function getHomepageCuration(signal?: AbortSignal): Promise<Homepag
   }
 
   try {
-    const response = await fetch(new URL("/events/homepage", apiUrl), createRequestInit(signal));
+    const response = await fetch(publicApiUrl("/events/homepage", apiUrl), createRequestInit(signal));
 
     if (!response.ok) {
       throw new Error(`Homepage API responded with ${response.status}`);
@@ -240,6 +260,7 @@ export async function getHomepageCuration(signal?: AbortSignal): Promise<Homepag
       source: "api"
     };
   } catch (error) {
+    if (isPreview()) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
       throw error;
     }
@@ -263,10 +284,10 @@ async function listEvents(options: {
     return createMockResult(options);
   }
 
-  const url = new URL("/events", apiUrl);
+  const url = publicApiUrl("/events", apiUrl);
   url.searchParams.set("limit", String(Math.min(50, options.limit)));
 
-  if(options.guide)url.searchParams.set("guide",options.guide);
+  if (options.guide) url.searchParams.set("guide", options.guide);
   if (options.ongoing) url.searchParams.set("ongoing", "true");
   if (options.from) {
     url.searchParams.set("from", options.from.toISOString());
@@ -276,6 +297,31 @@ async function listEvents(options: {
     url.searchParams.set("until", options.until.toISOString());
   }
 
+  // The current public API predates general cursors. Preview dates can be
+  // split into smaller half-open windows until the upgraded Worker ships.
+  if (isPreview() && options.from && options.until) {
+    const from = options.from;
+    const since = options.ongoing ? new Date(+from - 86400000) : from;
+    const result = await readPreviewWindow(since, options.until, async (start, end) => {
+      const part = new URL(url);
+      part.searchParams.set("from", start.toISOString());
+      part.searchParams.set("until", end.toISOString());
+      part.searchParams.set("limit", "50");
+      const response = await fetch(part, createRequestInit(options.signal));
+      if (!response.ok) throw new Error("Preview API responded with " + response.status);
+      const payload = (await response.json()) as ApiResponse<EventListResponse>;
+      if (!payload.ok) throw new Error(payload.error.message);
+      return payload.data;
+    });
+    return {
+      ...result,
+      source: "api",
+      items: result.items.filter(
+        ({ event }) =>
+          Date.parse(event.startTs) >= +from || (options.ongoing && Date.parse(event.endTs ?? "") > +from)
+      )
+    };
+  }
   const items = new Map<string, EventListItem>();
   let previous = 0;
   for (;;) {

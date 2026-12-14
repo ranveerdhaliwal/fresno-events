@@ -1,6 +1,6 @@
 import {
   resolvePacificDateWindow,
-  selectEventPreview,
+  buildSection,
   type EventListItem,
   type EventSectionBucket,
   type EventSectionsResponse
@@ -29,19 +29,7 @@ async function loadSection(
     if (!page.nextCursor) break;
     offset = Number(page.nextCursor);
   }
-  // Today: show the full day (past, live, and later). Other presets keep preview caps.
-  const { preview, total, hidden } =
-    preset === "today" ? { preview: items, total: items.length, hidden: 0 } : selectEventPreview(items.filter(({event}) => {
-          const end = event.endTs ? Date.parse(event.endTs) : Date.parse(event.startTs) + 7200000;
-          return end > now.getTime() && event.status === "scheduled";
-        }));
-  return {
-    preview,
-    total,
-    hidden,
-    fromIso: window.fromIso,
-    untilIso: window.untilIso
-  };
+  return buildSection(items,preset,now);
 }
 
 export async function resolveEventSections(env: Env, now = new Date()): Promise<EventSectionsResponse> {
