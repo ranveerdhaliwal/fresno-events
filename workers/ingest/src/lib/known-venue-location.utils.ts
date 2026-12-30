@@ -19,6 +19,10 @@ function rule(match: (key: string) => boolean, mailing: string, coords: VenueCoo
 
 /** Pattern rules for venues whose ingest names vary slightly across sources. */
 const VENUE_RULES: KnownVenueRule[] = [
+  rule((k) => /^river park farmer['’]?s market$/.test(k), "7753 N Via Del Rio, Fresno, CA 93720", {
+    venueLat: 36.8491805,
+    venueLng: -119.7894224
+  }),
   rule(
     (k) => /\brainbow\b/.test(k) && /\bballroom\b/.test(k),
     "1725 Broadway St, Fresno, CA 93721",
@@ -106,6 +110,30 @@ const VENUE_RULES: KnownVenueRule[] = [
 
 /** Exact venue names from Visit Fresno / Ticketmaster / Venunite that already include a display label. */
 const VENUE_BY_EXACT_NAME: Record<string, { mailing: string; coords: VenueCoords }> = {
+  "summer fox brewing - clovis": {
+    mailing: "2700 Clovis Ave #104, Clovis, CA 93612",
+    coords: { venueLat: 36.802367790044, venueLng: -119.701317278529 }
+  },
+  "summer fox brewing - fresno": {
+    mailing: "6585 N Santa Fe Ave, Fresno, CA 93722",
+    coords: { venueLat: 36.8333014, venueLng: -119.8795103 }
+  },
+  "elbow room bar & grill": {
+    mailing: "731 W San Jose Ave, Fresno, CA 93704",
+    coords: { venueLat: 36.8116667, venueLng: -119.8072222 }
+  },
+  "roger rocka's dinner theater": {
+    mailing: "1226 N Wishon Ave, Fresno, CA 93728",
+    coords: { venueLat: 36.758216492253, venueLng: -119.800765039306 }
+  },
+  "2nd space theatre": {
+    mailing: "920 E Olive Ave, Fresno, CA 93728",
+    coords: { venueLat: 36.757272815684, venueLng: -119.799859961402 }
+  },
+  "pete beiden field at bob bennett stadium": {
+    mailing: "N Cedar Avenue and Bulldog Lane, Fresno, CA 93710",
+    coords: { venueLat: 36.813477, venueLng: -119.755699 }
+  },
   "press box sports (pb1) ne fresno": {
     mailing: "6022 N Figarden Dr, Fresno, CA 93722",
     coords: { venueLat: 36.8233848, venueLng: -119.8696978 }
@@ -125,10 +153,6 @@ const VENUE_BY_EXACT_NAME: Record<string, { mailing: string; coords: VenueCoords
   "fashion fair mall": {
     mailing: "645 E Shaw Ave, Fresno, CA 93710",
     coords: { venueLat: 36.8065701, venueLng: -119.7767257 }
-  },
-  "river park farmer's market": {
-    mailing: "220 Paseo del Centro, Fresno, CA 93720",
-    coords: { venueLat: 36.7377981, venueLng: -119.7871247 }
   },
   "clovis veterans memorial district": {
     mailing: "808 4th Street, Clovis, CA 93612",
@@ -256,11 +280,33 @@ function hasStreet(value: string | null | undefined): boolean {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-/** Fill missing street/city/coords from the Fresno venue catalog; never overwrites explicit ingest values. */
+// Approval upserts the shared venue, so one bad source pin can move every show.
+function hasKnownLocationError(event: NormalizedEvent): boolean {
+  if (event.venueCity?.trim() && !/^fresno(?:,?\s+ca)?$/i.test(event.venueCity.trim())) {
+    return false;
+  }
+
+  const name = normalizeVenueKey(event.venueName);
+  if (name === "save mart center" && event.source === "ticketmaster") {
+    return /^1530\s+e(?:ast)?\.?\s+shaw\b/i.test(event.venueAddress?.trim() ?? "");
+  }
+
+  return (
+    /^river park farmer['’]?s market$/.test(name) &&
+    event.venueLat === 36.7377981 &&
+    event.venueLng === -119.7871247
+  );
+}
+
+/** Use catalog values for missing fields and verified incorrect source locations. */
 export function applyKnownVenueLocation(event: NormalizedEvent): NormalizedEvent {
   const known = resolveKnownVenueLocation(event.venueName);
   if (!known.venueAddress && known.venueLat === undefined) {
     return event;
+  }
+
+  if (hasKnownLocationError(event)) {
+    return { ...event, ...known };
   }
 
   const patch: Partial<NormalizedEvent> = {};

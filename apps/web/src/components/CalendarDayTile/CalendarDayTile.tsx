@@ -46,7 +46,7 @@ export function CalendarDayTile({
       <div className={styles.body}>
         {total === 0 ? (
           <Text variant="body3" tone="inherit" as="p" className={styles.empty}>
-            No events
+            {inMonth ? "No events" : "View day →"}
           </Text>
         ) : (
           <ul className={styles.previewList}>

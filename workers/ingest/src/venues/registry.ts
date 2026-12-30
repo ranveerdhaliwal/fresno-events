@@ -1,3 +1,6 @@
+import { config as PlayersConfig, run as runPlayers } from "@/venues/good-company-players/run";
+import { config as ElbowConfig, run as runElbow } from "@/venues/elbow-room/run";
+import { config as FoxConfig, run as runFox } from "@/venues/summer-fox/run";
 import type { IngestEnv } from "@/env";
 import { config as bigFairConfig, run as runBigFair } from "@/venues/big-fresno-fair/run";
 import { config as chaffeeConfig, run as runChaffee } from "@/venues/chaffee-zoo/run";
@@ -25,6 +28,9 @@ type VenueModule = {
 };
 
 const MODULES: VenueModule[] = [
+  { config: venueConfigSchema.parse(PlayersConfig), run: runPlayers },
+  { config: venueConfigSchema.parse(ElbowConfig), run: runElbow },
+  { config: venueConfigSchema.parse(FoxConfig), run: runFox },
   { config: venueConfigSchema.parse(craftsConfig), run: runCrafts },
   { config: venueConfigSchema.parse(snowConfig), run: runSnow },
   { config: venueConfigSchema.parse(libraryConfig), run: runLibrary },

@@ -22,3 +22,5 @@
 .upcomingSection {
   scroll-margin-top: calc(var(--mobile-chrome-height, 0px) + 14px);
 }
+
+.upcomingLink{display:block;width:fit-content;margin:18px auto;color:var(--mustard);font-weight:700;text-underline-offset:4px}

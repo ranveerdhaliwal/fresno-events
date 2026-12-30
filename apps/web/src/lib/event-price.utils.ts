@@ -6,6 +6,7 @@ export type EventPriceFields = Pick<
   "isFree" | "priceMin" | "priceMax" | "ticketUrl" | "externalUrl" | "descriptionText"
 > & {
   priceNotes?: string;
+  source?: string;
 };
 
 export function eventIsFree(event: EventPriceFields): boolean {
@@ -55,6 +56,7 @@ export function formatListPrice(event: EventPriceFields): string {
   if (numeric) {
     return numeric;
   }
+  if (event.source === "api:fresno-library") return "Check registration";
   if (event.ticketUrl?.trim()) {
     return LIST_TICKET_PRICE_LABEL;
   }
@@ -76,6 +78,7 @@ export function formatDetailPrice(event: EventPriceFields): string {
   if (notes) {
     return notes;
   }
+  if (event.source === "api:fresno-library") return "Check registration";
   if (event.ticketUrl?.trim()) {
     return "See tickets for price";
   }

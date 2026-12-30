@@ -1,5 +1,14 @@
+import { lazy, Suspense } from "react";
+import { StoriesPage } from "@/features/stories/Stories";
+import { ExplorePage } from "@/features/discovery/Explore";
 import { SavedPage } from "@/features/discovery/SavedPage";
-import { createRootRoute, createRoute, createRouter, redirect, useSearch } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  redirect,
+  useSearch,
+} from "@tanstack/react-router";
 
 import { RootLayout } from "@/components/RootLayout";
 import { homeSearch, weekendSearch } from "@/features/discovery/WeekendPage";
@@ -22,14 +31,14 @@ import { queryClient } from "@/lib/query-client";
 import { pacificTodayIso } from "@fresno-events/shared";
 
 const rootRoute = createRootRoute({
-  component: RootLayout
+  component: RootLayout,
 });
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   validateSearch: homeSearch,
-  component: HomePage
+  component: HomePage,
 });
 
 const calendarRoute = createRoute({
@@ -42,19 +51,22 @@ const calendarRoute = createRoute({
     const month = Number(search.month);
     return {
       year: Number.isInteger(year) && year > 2000 ? year : defaultYear!,
-      month: Number.isInteger(month) && month >= 1 && month <= 12 ? month : defaultMonth!
+      month:
+        Number.isInteger(month) && month >= 1 && month <= 12
+          ? month
+          : defaultMonth!,
     };
   },
   component: function CalendarRoute() {
     const { year, month } = useSearch({ from: "/calendar" });
     return <CalendarPage year={year} month={month} />;
-  }
+  },
 });
 
 const dayRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/day/$date",
-  component: DayPage
+  component: DayPage,
 });
 
 const exploreRoute = createRoute({
@@ -62,51 +74,80 @@ const exploreRoute = createRoute({
   path: "/explore",
   beforeLoad: () => {
     throw redirect({ to: "/search", search: { q: "" } });
-  }
+  },
 });
 
 import { GuidePage } from "@/features/discovery/GuidePage";
 const freeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/free",
-  component: () => <GuidePage guide="free" />
+  component: () => <GuidePage guide="free" />,
 });
 const lightsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/guide/lights",
-  component: () => <GuidePage guide="lights" />
+  component: () => <GuidePage guide="lights" />,
 });
 const weekendRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/this-weekend",
   validateSearch: weekendSearch,
   beforeLoad: ({ search }) => {
-    throw redirect({ to: "/", search: { ...search, scope: "weekend" }, hash: "upcoming", replace: true });
-  }
+    throw redirect({
+      to: "/",
+      search: { ...search, scope: "weekend" },
+      hash: "upcoming",
+      replace: true,
+    });
+  },
 });
 
 const mapRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/map",
-  component: EventMapPage
+  component: EventMapPage,
 });
 
 const eventRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/event/$slug",
-  component: EventDetailPage
+  component: EventDetailPage,
 });
 
 const seriesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/series/$seriesId",
-  component: SeriesPage
+  component: SeriesPage,
 });
 
+const venuesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/venues",
+  component: () => <ExplorePage venues />,
+});
+const browseRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/browse/$category",
+  component: ExplorePage,
+});
+const Desk = import.meta.env.DEV
+  ? lazy(() => import("@/features/stories/StoryDesk"))
+  : null;
+
+const storiesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/around-town",
+  component: StoriesPage,
+});
+const storyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/around-town/$storySlug",
+  component: StoriesPage,
+});
 const venueRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/venue/$slug",
-  component: VenuePage
+  component: VenuePage,
 });
 
 const artistRoute = createRoute({
@@ -119,22 +160,22 @@ const artistRoute = createRoute({
       description="Artist pages will connect upcoming local appearances with bios, genre metadata, and music embeds."
       canonicalPath="/artist"
     />
-  )
+  ),
 });
 
 const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/search",
   validateSearch: (search: Record<string, unknown>) => ({
-    q: typeof search.q === "string" ? search.q : ""
+    q: typeof search.q === "string" ? search.q : "",
   }),
-  component: SearchPage
+  component: SearchPage,
 });
 
 const savedRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/saved",
-  component: SavedPage
+  component: SavedPage,
 });
 
 const settingsRoute = createRoute({
@@ -147,43 +188,53 @@ const settingsRoute = createRoute({
       description="Users will manage category, venue, artist, weekly digest, and notification preferences here."
       canonicalPath="/settings"
     />
-  )
+  ),
 });
 
 const privacyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/privacy",
-  component: PrivacyPage
+  component: PrivacyPage,
 });
 
 const adminLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/admin",
-  component: AdminLayoutPage
+  component: AdminLayoutPage,
 });
 
+const deskRoute = createRoute({
+  getParentRoute: () => adminLayoutRoute,
+  path: "/stories",
+  component: () =>
+    Desk ? (
+      <Suspense fallback="Opening desk…">
+        <Desk />
+      </Suspense>
+    ) : null,
+});
 const adminIndexRoute = createRoute({
   getParentRoute: () => adminLayoutRoute,
   path: "/",
-  component: AdminReviewPage
+  component: AdminReviewPage,
 });
 
 const adminHomepageRoute = createRoute({
   getParentRoute: () => adminLayoutRoute,
   path: "/homepage",
-  component: AdminHomepagePage
+  component: AdminHomepagePage,
 });
 
 const adminEventsListRoute = createRoute({
   getParentRoute: () => adminLayoutRoute,
   path: "/events",
-  component: AdminEventsPage
+  component: AdminEventsPage,
 });
 
 const adminEventEditorRoute = createRoute({
   getParentRoute: () => adminLayoutRoute,
   path: "/events/$eventId",
-  component: AdminEventEditorPage
+  component: AdminEventEditorPage,
 });
 
 const routeTree = rootRoute.addChildren([
@@ -197,7 +248,11 @@ const routeTree = rootRoute.addChildren([
   mapRoute,
   eventRoute,
   seriesRoute,
+  storiesRoute,
+  storyRoute,
   venueRoute,
+  venuesRoute,
+  browseRoute,
   artistRoute,
   searchRoute,
   savedRoute,
@@ -205,17 +260,18 @@ const routeTree = rootRoute.addChildren([
   privacyRoute,
   adminLayoutRoute.addChildren([
     adminIndexRoute,
+    ...(import.meta.env.DEV ? [deskRoute] : []),
     adminEventsListRoute,
     adminHomepageRoute,
-    adminEventEditorRoute
-  ])
+    adminEventEditorRoute,
+  ]),
 ]);
 
 export const router = createRouter({
   routeTree,
   context: { queryClient },
   defaultPreload: "intent",
-  scrollRestoration: true
+  scrollRestoration: true,
 });
 
 declare module "@tanstack/react-router" {

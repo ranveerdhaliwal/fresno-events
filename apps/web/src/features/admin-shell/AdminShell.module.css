@@ -67,3 +67,5 @@
     padding: 20px 16px;
   }
 }
+
+.tabs {flex-wrap:wrap}

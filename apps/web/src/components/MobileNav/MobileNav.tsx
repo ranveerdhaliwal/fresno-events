@@ -1,3 +1,4 @@
+import { hasStories } from "@/features/stories/edition";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, Search, X } from "lucide-react";
@@ -17,7 +18,11 @@ export interface MobileNavProps {
 const menuLinks = [
   { to: "/" as const, label: "EVENTS", exact: true },
   { to: "/search" as const, label: "SEARCH", exact: false, search: { q: "" } },
-  { to: "/map" as const, label: "MAP", exact: false }
+  { to: "/venues" as const, label: "VENUES", exact: false },
+  ...(hasStories
+    ? [{ to: "/around-town" as const, label: "AROUND TOWN", exact: false }]
+    : []),
+  { to: "/map" as const, label: "MAP", exact: false },
 ];
 
 export function MobileNav({ variant = "home", title }: MobileNavProps) {
@@ -63,9 +68,18 @@ export function MobileNav({ variant = "home", title }: MobileNavProps) {
               <Menu size={22} />
             </button>
             <Link to="/" className={styles.logoCenter}>
-              <img src="/brand/fresno-logo.png" alt="What Up Fresno" height={40} />
+              <img
+                src="/brand/fresno-logo.png"
+                alt="What Up Fresno"
+                height={40}
+              />
             </Link>
-            <Link to="/search" search={{ q: "" }} className={styles.iconBtn} aria-label="Search">
+            <Link
+              to="/search"
+              search={{ q: "" }}
+              className={styles.iconBtn}
+              aria-label="Search"
+            >
               <Search size={20} />
             </Link>
           </>
@@ -74,10 +88,20 @@ export function MobileNav({ variant = "home", title }: MobileNavProps) {
             <Link to="/" className={styles.iconBtn} aria-label="Back">
               ←
             </Link>
-            <Text variant="navLabel" tone="onNav" as="span" className={styles.title}>
+            <Text
+              variant="navLabel"
+              tone="onNav"
+              as="span"
+              className={styles.title}
+            >
               {title}
             </Text>
-            <Link to="/search" search={{ q: "" }} className={styles.iconBtn} aria-label="Search">
+            <Link
+              to="/search"
+              search={{ q: "" }}
+              className={styles.iconBtn}
+              aria-label="Search"
+            >
               <Search size={20} />
             </Link>
           </>
@@ -86,7 +110,12 @@ export function MobileNav({ variant = "home", title }: MobileNavProps) {
             <Link to="/" className={styles.iconBtn} aria-label="Back">
               ←
             </Link>
-            <Text variant="navLabel" tone="onNav" as="span" className={styles.title}>
+            <Text
+              variant="navLabel"
+              tone="onNav"
+              as="span"
+              className={styles.title}
+            >
               EVENT DETAILS
             </Text>
             <span className={styles.iconSpacer} aria-hidden />

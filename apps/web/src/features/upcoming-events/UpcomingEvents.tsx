@@ -1,6 +1,8 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
+import { PlanSchedule } from "@/features/discovery/PlanSchedule";
+import { plans, validPlan } from "@/features/discovery/plans";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/Button/Button";
 import { FilterChip } from "@/components/FilterChip";
@@ -174,13 +176,32 @@ export function UpcomingEvents() {
 
       <div className={styles.chips}>
         {FILTERS.map((chip) => (
-          <FilterChip key={chip} active={filter === chip} onClick={() => setFilter(chip)}>
+          <FilterChip key={chip} active={!search.plan && filter === chip} onClick={() => setFilter(chip)}>
             {chip}
           </FilterChip>
         ))}
+        <select
+          aria-label="Find a plan"
+          className={styles.plan}
+          value={search.plan ?? ""}
+          onChange={(e) => {
+            const plan = e.currentTarget.value;
+            setSelectedId(null);
+            void navigate({ to: "/", search: validPlan(plan) ? { plan } : {}, resetScroll: false });
+          }}
+        >
+          <option value="">Find a plan</option>
+          {Object.entries(plans).map(([id, label]) => (
+            <option value={id} key={id}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {filter === "This weekend" ? (
+      {search.plan ? (
+        <PlanSchedule plan={search.plan} />
+      ) : filter === "This weekend" ? (
         <WeekendSchedule filters={search} />
       ) : isLoading ? (
         <UpcomingEventsSkeleton />

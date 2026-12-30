@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { gradientForPalette } from "@/lib/image-palette";
 import { cn } from "@/lib/cn";
@@ -14,19 +14,30 @@ export function PlaceholderImage({
   imageUrl,
   alt = "",
   imageFit = "cover",
-  imagePadding
+  imagePadding,
 }: PlaceholderImageProps) {
-  if (imageUrl) {
+  const [failed, setFailed] = useState<string>();
+  if (imageUrl && failed !== imageUrl) {
     return (
       <div
-        className={cn(styles.root, styles.photo, imageFit === "contain" && styles.contain, className)}
+        className={cn(
+          styles.root,
+          styles.photo,
+          imageFit === "contain" && styles.contain,
+          className,
+        )}
         style={
           imageFit === "contain" && imagePadding !== undefined
             ? ({ "--logo-inset": `${imagePadding}px` } as CSSProperties)
             : undefined
         }
       >
-        <img src={imageUrl} alt={alt} className={styles.img} />
+        <img
+          onError={() => setFailed(imageUrl)}
+          src={imageUrl}
+          alt={alt}
+          className={styles.img}
+        />
       </div>
     );
   }

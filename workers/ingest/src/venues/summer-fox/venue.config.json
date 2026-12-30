@@ -1,0 +1,13 @@
+{
+  "key": "summer-fox",
+  "promoteSource": "summerfox",
+  "label": "Summer Fox Brewing",
+  "enabled": true,
+  "strategy": "api",
+  "listingUrl": "https://summerfoxbrewing.com/calendar/public-calendar/",
+  "eventSource": "scrape:summerfoxbrewing.com",
+  "sourceHostname": "summerfoxbrewing.com",
+  "ingestLane": "direct",
+  "detailMode": "api_embedded",
+  "minEventsWarn": 1
+}

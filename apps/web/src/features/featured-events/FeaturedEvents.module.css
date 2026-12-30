@@ -206,3 +206,5 @@
     gap: 4px;
   }
 }
+
+.layout:not(:has(.side)) { grid-template-columns: minmax(0, 1fr); }

@@ -495,6 +495,10 @@ function healthFromSeedMetric(metric, errors, softIssues) {
   } else if (eventsFound === 0 && detailUrlsPlanned > 0 && dryRunPlan) {
     status = "OK";
     detail = `${detailUrlsPlanned} detail URL(s) on promote`;
+  } else if (eventsFound === 0 && key === "ccparent-snow-day" && soft.length === 0) {
+    // This adapter searches for one named program in a rolling 90-day window.
+    status = "WARN";
+    detail = "No upcoming Clovis Community Snow Day in the source calendar";
   } else if (eventsFound === 0 && isExpectedSeasonalEmpty(key)) {
     status = "WARN";
     detail = "No upcoming Fair/Fairgrounds listings; outside annual Fair season";

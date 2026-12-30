@@ -1,5 +1,8 @@
 /** Venue keys with strategy=api (direct lane). */
 export const API_VENUE_KEYS = [
+  "summer-fox",
+  "elbow-room",
+  "good-company-players",
   "fresno-library",
   "lgbtq-fresno",
   "ccparent-snow-day",

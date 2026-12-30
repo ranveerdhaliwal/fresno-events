@@ -1,0 +1,13 @@
+{
+  "key": "elbow-room",
+  "promoteSource": "elbowroom",
+  "label": "Elbow Room",
+  "enabled": true,
+  "strategy": "api",
+  "listingUrl": "https://www.elbowroomfresno.com/events",
+  "eventSource": "scrape:www.elbowroomfresno.com",
+  "sourceHostname": "www.elbowroomfresno.com",
+  "ingestLane": "direct",
+  "detailMode": "api_embedded",
+  "minEventsWarn": 1
+}

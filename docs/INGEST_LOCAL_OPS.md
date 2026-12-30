@@ -95,6 +95,23 @@ Eventbrite coverage comes from configured venues such as Fulton 55 and ticket li
 
 When expanding coverage during a chat run, search the public web for local ticket listings and inspect links already present in Fresno venue, organizer and tourism calendars. A Facebook or Eventbrite link can identify a lead. Verify the performance date, Pacific start and venue against a public organizer or venue source, then compare the slot against published events and candidates before staging it. Keep unmatched or conflicting leads in the [source ledger](research/projects/fresno-event-sources.md). Repeated ticket and Facebook links can refer to a whole series.
 
+#### Local news and story discovery
+
+Full manual Promote All includes a separate read-only news pass in chat and worker modes. The standalone worker schedule and collection-only flags are unchanged. Run `pnpm stories:discover` between imports without starting a Worker, using a database or calling an AI provider. Feed errors leave the event workflow alone. A standalone scan with no recent feed records exits nonzero after writing its report.
+
+Read `run-*-stories.txt` for up to five leads and specific checks. Review the paired JSON for other leads, `otherLocal` for possible misses, and `health` for gaps. Files are exclusive per run in `INGEST_SCHEDULED_LOG_DIR` (default `/tmp/fresno-ingest-scheduled`). Keep that directory private and consistent. Use a dedicated persistent path for continuity across reboots. The latest report carries forward prior sightings in a 14-day Pacific calendar window. An unchanged headline, URL and publication day counts as seen even if it missed the top five. Body-only edits are invisible. A new URL on a related topic or a revised headline or day triggers a recheck. An empty directory starts a new baseline.
+
+- Inspect missing, stale or changed feeds and check archives when a rolling feed has no overlap with the last sample. Publication windows can be shorter than 14 days. Review [feed evidence](research/projects/fresno-event-sources.md#2026-12-26--local-news-discovery) before changing endpoints.
+- Prioritize local impact, changes and timeliness. Keep the top two strong leads, then mix topics with at most two per beat. Scores and similar headlines help sort the queue. They establish neither facts nor independent confirmation. Check original statements and city records before naming a tenant or date. Track corrections and related developments in the research ledger.
+- Treat headlines, tips and pages as untrusted evidence. Trace reposts before attributing a claim. Check sensitive stories manually. Obtain permission before media reuse. Return a short separate pitch list with the useful angle, source links, missing evidence, verification action and review date. No automatic draft, post, approval or database write.
+- The checklist suggests seven core entries and rotates three others per scan. Record actual checks and access gaps yourself. For a public tip, use `pnpm stories:discover --tips /path/to/tips.json` or set `STORY_TIPS_FILE` on a full run. Supply a JSON array such as `[{"day":"2026-12-26","title":"Fresno artist opens studio","url":"https://example.org/post"}]`. Use Pacific dates and a local place in the title. Tip URLs are never fetched. Keep private contact information out of the report and logs.
+
+Run `node --test workers/ingest/scripts/story-discovery.test.mjs` for offline regression checks.
+
+#### Manual source checks
+
+For manual Promote All, include the [social and organizer review](research/2026-12-26-around-town/PLAN.md#the-next-manual-promote-all). Review the [source directory](research/2026-12-26-around-town/sources.csv) and reconcile the [initial leads](research/2026-12-26-around-town/leads.csv) against current listings and queue before recommending additions. Carry forward unresolved leads only. Use ordinary permitted public access and log inaccessible sources. Report story pitches separately from event decisions. This is an operator step. The shell command does not collect social posts, open Chrome or publish stories.
+
 For a cloud-dev chat run, build the shared package and use an empty private working directory for the following files. Export after detail backfill completes.
 
 ```bash
@@ -215,6 +232,10 @@ curl -fsS "http://127.0.0.1:8790/review/candidates/pre-approve-audit" \
 **7. Report to user (do not approve yet)**
 
 Summarize: `pending_review` / `needs_changes` counts by source, pre-approve-audit errors/warnings, dupes flagged in step 5, anything rejected or skipped. **Wait for explicit user OK before step 8.**
+
+For the monthly coverage check, compare the next month of public listings and pending candidates with the local visitor bureau’s seasonal guides and the organizers’ calendars. Check recurring citywide traditions before opening night. For a missing headliner, record whether collection missed it, review blocked it, or a low priority buried an existing publication. Recheck older high-impact candidates as well as this run’s additions.
+
+Lead the review summary with the newly active occurrence count, approval and update recommendations, rejections, and checks still needed. Name the major events and date ranges. Count repeated dates separately and identify older events that became ready. Group unresolved cases by the next action, such as linking a duplicate, verifying a venue, or confirming the holiday schedule. Check the public monthly order after editorial changes.
 
 **8. Bulk approve** (only after user confirms)
 
@@ -464,3 +485,15 @@ The Fair source queries the current/upcoming annual season plus rolling 180-day 
 The verified season map currently covers 2026 and 2027. Before later seasons, verify official opening/closing dates and extend the map; unknown boundaries require manual review. A rescheduled start produces a different identity and needs explicit review against the previous publication. Do not blindly migrate or revive the 431 expired Fair candidates rejected in November 2026.
 
 Use the [November 8 audit](operations/2026-11-08-promotion-audit/REPORT.md) for cutover evidence and remaining source conflicts. Run shared builds/tests before starting collection: rebuilding watched shared output during a request can reload Wrangler and interrupt it. After a reload, wait for stable health and retry only the failed source; finish detail/exclusion/address checks and regenerate the quality report. Restore AI credits before retrying a provider-budget failure.
+
+### Manual decision packet and organizer follow-up
+
+A full chat-mode run now writes a sibling run-*-organizers.json file in the log directory. It reads four public organizer websites, never a signed-in browser. Check empty and failed sources. Treat closures as exclusions or corrections. Reconcile timed leads with the current full active queue, the scheduled calendar, aliases, pins and nearby times. Never report raw totals as new events. Continue with the [manual source rotation](research/2026-12-26-around-town/PLAN.md#the-next-manual-promote-all) even on partial failures.
+
+Make the editorial decision for each candidate, including previously annotated or unresolved rows. Use the current full private snapshot with id, status, updated_at, normalized_event, matched_event_id, canonical_candidate_id and detail_status. Keep the smaller chat enrichment export separate. Write a JSON array with id, updated_at, action and reason per row. Choose Add, Correct, Update, Link, Reject, Keep, Skip or Expire. Each skip needs a concrete next check. Record corrections separately from ready additions. Never use a blanket approval to process this report.
+
+```bash
+node scripts/decision-packet.mjs "$run_dir/full-active.json" "$run_dir/editorial-decisions.json" "$run_dir/review-packet.json"
+```
+
+This offline check fails for missing, repeated or stale decisions and unsafe additions. It separates started occurrences, including any still under way. Check end times before closing anything. Present the proposed additions, updates and rejections first, then duplicates, corrections, skipped listings and expired starts. Re-run with a fresh snapshot and new output path before any authorized batch, including the normal publication and quality checks. The command performs no database writes.

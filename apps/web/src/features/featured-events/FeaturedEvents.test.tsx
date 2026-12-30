@@ -6,6 +6,7 @@ import { screen } from "@/tests/render";
 import { FeaturedEvents } from "./FeaturedEvents";
 
 const mockState = vi.hoisted(() => ({
+  hasMonthlyPicks: true,
   isLoading: false
 }));
 
@@ -16,7 +17,9 @@ vi.mock("./useHomepageCuration", () => ({
       ? null
       : {
           featuredCards: [],
-          biggestMonth: [],
+          biggestMonth: mockState.hasMonthlyPicks ? [
+            { id: "pick", slug: "pick", title: "Test show", rank: 1, meta: "June 12", priceLabel: "" }
+          ] : [],
           source: "mock",
           generatedAt: "2026-06-10T00:00:00.000Z"
         }
@@ -37,6 +40,17 @@ describe("FeaturedEvents", () => {
     expect(screen.getByText("HAPPENING")).toBeInTheDocument();
     expect(screen.getByTestId("popular-list")).toBeInTheDocument();
     expect(screen.getByText("BIGGEST EVENTS THIS MONTH")).toBeInTheDocument();
+  });
+
+  it("hides the monthly sidebar when all qualifying events have passed", async () => {
+    mockState.hasMonthlyPicks = false;
+    try {
+      await renderWithSiteRouter(<FeaturedEvents />);
+      expect(screen.queryByTestId("popular-list")).not.toBeInTheDocument();
+      expect(screen.getByTestId("featured-events")).toBeInTheDocument();
+    } finally {
+      mockState.hasMonthlyPicks = true;
+    }
   });
 
   it("places biggest-events list in sidebar beside featured grid", async () => {

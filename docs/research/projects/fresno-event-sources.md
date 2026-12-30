@@ -211,3 +211,167 @@ Cloud-dev readback verified 25 distinct scheduled IDs from 21 reviewed leads, ca
 
 - https://fcz.org/zoolights/ and https://www.christmastreelane.com/?page_id=2539 · reviewed organizer references for entry, ticket availability and traffic restrictions. Reused the December promotion checks and tested against the published schedule. Adopted as links on the 2026 guide only. Recheck before the next season.
 - December 14 venue review · tested 30 address and coordinate records from cloud dev for Tower District, Downtown Fresno, Clovis and Old Town Clovis against the [review list](../../../apps/web/src/lib/reviewed-areas.json). Adopted as a conservative initial list, with no extrapolation to unreviewed addresses. Follow up on missing pins and branches.
+
+## December 26, 2026 · Public discovery and source replay
+
+Received again for comparison on 2026-12-26. [Review](../2026-12-26-discovery-review.md) and [source worksheet](../Fresno-2026-12-26-leads.csv) are part of this ledger. Every worksheet URL was observed on that date. Each row records the program, evidence, current disposition and next local check. CSV SHA-256 c199a7630d28fe298079f8c60691d6ce6b46c5a2b77ca26fdee70fc5c0ec2333. These are research candidates only. No scheduling, promotion or publication.
+
+- https://github.com/ranveerdhaliwal/fresno-events/pull/27 · reviewed against the prior merge receipt 2b8872670f44a37a6a76c10a47f896f3d41fa5ab. WSL HEAD 5316b6d3ee1a3cfd846efb94d2c1e21c9f6bf4b8, tree f0b64be4195483e386c0234d9979c79ec0d852b4, with existing working changes. Tested the live https://whatupfresno.com/assets/index-CLB2fXjr.js SHA-256 9d0e909b11e8de2871710e25be1823c64d84617cd04904f84c0541f345469b16 consistent with the earlier deployed asset.
+- https://whatupfresno.com/ · reviewed and tested in isolated Chromium 149.0.7827.55, Pacific time. https://whatupfresno.com/this-weekend redirected to https://whatupfresno.com/?scope=weekend#upcoming and https://whatupfresno.com/?friday=2026-12-25&view=map&scope=weekend rendered 20 pins. https://whatupfresno.com/saved persisted a local save. https://whatupfresno.com/free and https://whatupfresno.com/guide/lights have social titles. https://whatupfresno.com/event/zoolights-2026-12-26-1700 has structured markup. https://whatupfresno.com/calendar?year=2026&month=12 and https://whatupfresno.com/calendar?year=2027&month=1 reproduce erroneous empty adjacent days. Candidate fix in the report.
+- https://heyfresno.com/ · reviewed for planning UX together with https://heyfresno.com/this-weekend/ and https://heyfresno.com/events/ and https://heyfresno.com/guide/christmas/ in the same browser. https://heyfresno.com/events.json · tested for comparison only, SHA-256 d14f1c61aa7fd1bcf98e2001b041c733256729dd3b8034018b900cdd60bd6e66. Of 357 records, 56 in the four-week local window. Adopted as leads only.
+- https://api.whatupfresno.com/events?limit=50&from=2026-12-26T08%3A00%3A00.000Z&until=2027-01-23T07%3A59%3A59.999Z · tested with cursors omitted, 50, 100 and 150. Stored combined array SHA-256 514cada16fc71a5d6b451ceeca0b0e52c6093b6baa09e9625e965d72bf5c6093. https://api.whatupfresno.com/events?limit=50&ongoing=true&from=2026-12-26T08%3A00%3A00.000Z&until=2027-01-23T07%3A59%3A59.999Z · same 191 records, 188 Fresno or Clovis. Adopted as the public baseline.
+- https://www.fresnolibrary.org/events/ · reviewed. https://fresnolibrary.libcal.com/calendar/ could not be verified by the web reader. Tested the public list using the repository library parser on Node 24.15.0 and tsx 4.22.4, filtering Jan 14–22 Pacific. 38 unique local IDs, zero public URL overlaps. Individual landing pages were not validated by this replay. Candidate list SHA-256 ca3b21f4206e1e7ace901d6baabf1c557e26ce3ed059f189f98389d677989941.
+  - https://fresnolibrary.libcal.com/ajax/calendar/list?c=-1&date=0000-00-00&perpage=100&page=1&audience=&cats=&camps=&inc=0 · SHA-256 95687742f04def2b86c9708be081f4c7e79d79d70ace4db61fb2b77b0b49c7b4
+  - https://fresnolibrary.libcal.com/ajax/calendar/list?c=-1&date=0000-00-00&perpage=100&page=2&audience=&cats=&camps=&inc=0 · SHA-256 4b595710e493fbd7f71000c8bb62f080ec69fe6264ec01e30f484897dd53eae4
+  - https://fresnolibrary.libcal.com/ajax/calendar/list?c=-1&date=0000-00-00&perpage=100&page=3&audience=&cats=&camps=&inc=0 · SHA-256 c024c26b66f2bac839d3488ffae95671b4d98478e43e369d8507e702d8611744
+- https://www.visitfresnocounty.org/events/ and https://www.visitfresnocounty.org/events/calendar-of-events/ · reviewed and tested via repository Visit Fresno reader in isolation with a Dec 26 noon Pacific reference time. 280 normalized records, 67 in the local Jan 14–22 subset. Selected factual fields SHA-256 879652a89d58f11cf848762833dcdc00dee5d323496e5ade5c44ead8622d90e7. Review organizer evidence and prior decisions. No direct imports.
+- Organizer links and exact dispositions are in the worksheet. Reviewed venue, ticket and organizer pages for dated evidence, ranges or ambiguous times. https://www.gcplayers.com/see-a-show/ confirms the production range for Les Misérables beyond the generic link. https://www.standardfresno.com/nye also failed web verification. No new adapters were installed or tested. Organizer leads remain candidates for manual review.
+
+## December 26, 2026 · Coverage branch and manual run
+
+Received or rechecked 2026-12-26. Local tests, source results and decisions (local file `docs/operations/2026-12-26-coverage/REPORT.md`) and candidate evidence ledger (local file `docs/operations/2026-12-26-coverage/fresno-review-2026-12-26.csv`) extend this record. Each row has a factual URL or upstream ID, intended event, verification disposition, next check and local test against cloud-dev. “Add” is a recommendation. Snapshot versions are in the packet. The following checks were made on the local branch based on 2b8872670f44a37a6a76c10a47f896f3d41fa5ab. See the tested file hashes (local file `docs/operations/2026-12-26-coverage/checksums.txt`).
+
+- https://summerfoxbrewing.com/calendar/public-calendar/ · reviewed, tested and adopted for branch-specific times. Four upcoming rows. Source HTML SHA-256 3bc8cb5ab704bebdc80f0109018f12a5f00307fefd5f717c6e958689bcb315cf.
+- https://www.elbowroomfresno.com/events · reviewed, tested and adopted. Three results, one new dinner. HTML SHA-256 a994af8f1b6b3909f37b769777eb761cb0bc7ce3bcb62b2595f643c5dda6bdd5.
+- https://www.gcplayers.com/see-a-show/ · reviewed, tested and adopted for explicit opening times only. Three results. Private Lives requires clarification due to conflicting dates. HTML SHA-256 bfffa61a609df369a7ef09298f31549c8cfea2c6394ce747fee6b3f4bb49ebf0.
+- https://www.fresnoartmuseum.org/exhibitions/current-exhibitions · tested for ranges in the coverage report only. Confirm hours. HTML SHA-256 f187c888532da369476d0e99034f2e703169d2cab759b3406b05d4abeda78818.
+- https://rogerrockas.com/shows/categories/roger-rockas/shrek-the-musical/ · reviewed, confirmed Dec 26, 27 and 31 booking slots locally and via web. Adopted as evidence for dinner seating only. SHA-256 48c0d3186563e83e0590fea448902f69b155e74663f5edec73e9d1884e2bf98d.
+- https://heyfresno.com/events.json · tested against the public API and manual queue, comparison only. https://api.whatupfresno.com/events · tested through 45 days with cursor paging. The 28-day published window contains 188 local starts. https://www.visitfresnocounty.org/events/ and https://fresnolibrary.libcal.com/calendar · tested 45-day readers, 416 and 130 normalized venue results respectively. https://venunite.com/api/events?state=ca&cities=Fresno&sort=date-asc&includeFilters=false&page=3 · 403 during manual run. Keep available pages, defer further requests until a future run.
+- https://gobulldogs.com/sports/mens-basketball/schedule · reviewed Gonzaga 8 PM and Colorado State TBA. Applied to review recommendations. https://www.cffma.com/markets/river-park-farmers-market · organizer lists Dec 29 closed. Rejection recommended.
+- https://www.eventbrite.com/o/clovis-comedy-scene-8298575223 and https://www.eventbrite.com/e/just-the-tips-tuesday-comedy-show-headlining-jeremiah-loyd-open-mic-tickets-2007910266659?aff=ebdsoporgprofile · conflicting venue and year. Held in cloud dev. https://www.eventbrite.com/e/just-the-tips-comedy-headlining-national-touring-comedians-open-mic-tickets-1982162366998?aff=ebdsoporgprofile · series postponed. The published https://www.eventbrite.com/e/just-the-tips-comedy-headlining-national-touring-comedians-open-mic-tickets-1982163069098 could not be checked directly. Confirm specific performance before changing. https://www.eventbrite.com/e/dave-busters-new-years-eve-celebration-comedy-show-eat-play-toast-tickets-2007783632894?aff=ebdsoporgprofile · organizer lists 9 PM, direct page inaccessible, hold. https://www.eventbrite.com/e/nye-comedy-show-diciccos-old-town-clovis-tickets-2004456625726?aff=ebdsoporgprofile · confirmed 9:30 PM.
+- https://www.eventbrite.com/e/2027-nye-celebration-tickets-2005643416449?aff=ebdssbpointsofinterest and https://www.eventbrite.com/e/hib-hib-hmong-after-dark-tickets-2005597434917?aff=ebdssbdestsearch · ticket listings reviewed, cleaned links recorded with six other evidence links in the packet. https://standardfresno.com/nye was inaccessible to the web reader. https://feverup.com/m/175903 and https://feverup.com/m/250762 · dates compared to January 15 tourism slots, two programs retained.
+- https://help.bandsintown.com/en/articles/3652392-can-i-follow-venues-or-festivals · reviewed venue following, local variant tested and adopted on branch. https://www.eventbrite.com/consumer/eventbrite-app/ · reviewed discovery patterns, rule-based plans tested on branch, friend voting deferred. https://support.dice.fm/article/764-mio-ticketing-terms-and-conditions-us · reviewed waiting list capabilities, deferred pending official inventory. No seller integration tested.
+- Coverage report SHA-256 0b45f255dc1b3cab54fbe244167e6fd1f2e0954e4abe11934c2034843cf49fe5 and final audit SHA-256 8d1fbda7d7c934b8fe63d10d0e9d6187dc68fd84f8d1eb094e90f34104286a88. Raw private reports remain local.
+
+## December 26, 2026 · Around Town and social discovery
+
+The [field notes and public example URLs](../2026-12-26-around-town/README.md), [15-row event evidence ledger](../2026-12-26-around-town/leads.csv) and [draft edition with city sources](../2026-12-26-around-town/around-town.html) are part of this ledger. Received or first reviewed 2026-12-26 for all entries below and their linked examples. No source enabled, content posted or data promoted.
+
+| Reference | Claim and verification | Local result and decision |
+| --- | --- | --- |
+| User-supplied https://www.instagram.com/fresnouncensored/?hl=en | Reviewed for editorial mix and event leads. Logged-out Chromium displayed five linked examples, including two event promotions. The web search reader could not open the profile. | Tested the visible sample against organizer pages. Candidate for manual discovery only. https://linktr.ee/FresnoUncensored points elsewhere and is rejected as identity evidence. |
+| Instagram permalinks in field notes, https://www.facebook.com/DowntownFresno/ and https://srt.facebook.com/help/instagram/581066165581870/ | Reviewed example captions and indexed terms. Facebook login limited post visibility. | Public examples tested once. Defer automated social collection. Follow public organizer links and submitted tips. |
+| https://www.fresnoartscouncil.org/arts-calendar and individual links in the sheet and notes | Tested calendar HTML locally. 58 cards, 11 starts Dec 26–Jan 22, four matches, one out of area, six candidates. | Candidate for first adapter. Confirm individual dates, city, artist spelling and ticket links. |
+| https://www.mezcalloungefresno.com/calendar and https://www.clubencorefresno.com/ | Reviewed venue calendars and individual event URLs in the sheet. Two January Mezcal pages tested locally with offset-aware structured times. | Four timed candidates across both venues. Confirm availability, age and overnight dates. |
+| https://www.thebigfresnocardshowllc.com/ and https://www.eventbrite.com/e/the-big-fresno-card-show-fresno-fairgrounds-january-16th-2027-tickets-2007799608678 | Organizer confirms five stops. Ticket page inaccessible to web reader. | Tested date comparison. Candidate announcement only. Verify public hours and age 12 pricing. |
+| https://carlosfromfresno.com/ and https://fresnoland.org/food-newsletter/ | Reviewed editorial examples on the web. No ingestion tested. | Candidate formats for first looks and regular city coverage. |
+| https://www.fresno.gov/fb/ and https://www.fresno.gov/publicutilities/trash-disposal-recycling/what-goes-where-green-gray-blue/ and https://www.fresno.gov/wp-content/uploads/2025/11/2512December-Insert_web-10w1151.pdf#page=1 | Reviewed public links and live Christmas tree rules. Prior season insert used only for sorting details consistent with the current guide. | Adopted for local draft. No pickup dates inferred. |
+| https://heyfresno.com/ | Previously supplied comparison site. Reused the Dec 26 comparison export. | Tested against 357 saved entries and local scheduled and review snapshots. No clear match for 15 leads. Repeat before promotion. |
+
+Local test base 2b8872670f44a37a6a76c10a47f896f3d41fa5ab on codex/fresno-coverage-1226 with existing working changes. Chromium headless shell build 1228, Node 24.15.0. Edition rendered at 375 and 1280 CSS pixels, three stories and five HTTPS anchors without horizontal overflow. SHA-256 of local evidence and outputs follows. Raw snapshots and social logs remain outside git.
+
+    43c36b22f3640c338f8efa5ef22d58933ffcd3668356ff0ca6ea5afc4497974f  handle.log
+    c94aed1a67b1175f6d7bee7c0ce6f5a2c94b81a5dd2298f70c964693ac6f6e46  examples.log
+    6e50c46b49731442ac252eb7e474813e90a2ce91bcbb03fcb2e4b835412c0ef0  captions.log
+    3b6081fc178a54e3dad327313e269077892ce0239600a8a19edd0b6dfab3cd1b  fac.html
+    d101cf272aa14b62b1ce469ca364cbe7264b7a94e345ef851c0070d4be60b1d6  pubs.json
+    efb1c5897211660ef2037c3ec6b790cb1d6868309b25747d067949af5cfb8c34  last.json
+    8d1fbda7d7c934b8fe63d10d0e9d6187dc68fd84f8d1eb094e90f34104286a88  last-audit.json
+    314ba600aaa5083a64daf294518aed65de492dd2b4de7db2cebcd78a96ed8937  bye-bye-2026-first-saturday-of-2027.html
+    c6bfdff5e4318e457a390923b2609f5b429bca781d75f7e1429fb7fae44ee4b2  the-first-cumbias-of-2027.html
+    39e21a3811b0d0d39663b53bfec9a8b58d7f1ff59a008960c4b8f02d206ba634  README.md
+    7fbc70b64b9006fafc3e766123c124a482f601ada6459e5a21d6e4fcef9d75cc  around-town.html
+    3a094fc7437276d13735597af42a69dd3295256632c82240ae8c259b940ee3ea  leads.csv
+
+## December 26, 2026 · Manual discovery directory and editorial plan
+
+[Source directory](../2026-12-26-around-town/sources.csv) is a per-source ledger with exact URLs, intended beats, verification date, evidence and next check. [Editorial plan](../2026-12-26-around-town/PLAN.md) and the manual ingest runbook reference the initial 15 leads. These are research and operator guidance only. All following references received or revisited on 2026-12-26.
+
+- User reference https://www.instagram.com/fresnouncensored/?hl=en · previously reviewed five examples. Adopted as a manual discovery lead only. No additional automated social access or rights granted.
+- Official link checks on https://carlosfromfresno.com/ , https://www.fresno.gov/fb/ , https://fresnoland.org/ , https://abc30.com/ , https://gobulldogs.com/ , https://www.downtownfresno.org/ , https://www.fresnostreeteats.com/ , https://www.fresnoartscouncil.org/ , https://www.mezcalloungefresno.com/ , https://www.clubencorefresno.com/ and https://www.thebigfresnocardshowllc.com/ · tested public owner pages in Chromium for outbound URLs. Exact selected profile links are in sources.csv. Directory adopted for manual checks. Linked handles are candidates until reviewed. No guarantee of current access, authorship or reuse rights. The Mezcal collaboration and venue links differ, so verify at the venue.
+- https://www.youtube.com/channel/UCEs-K_xio8n6PKKbTCZpaSA · indexed result for ABC30 reviewed. Candidate for local news tips. https://support.google.com/youtube/answer/3046356?co=GENIE.Platform%3DDesktop&hl=en · reviewed channel-switching guidance for the reported existing channel. Public search could not identify its owner. No sign-in or account changes. Defer verification to the channel owner.
+- Base 2b8872670f44a37a6a76c10a47f896f3d41fa5ab with existing uncommitted work. Read-only cloud-dev check confirmed the same 568 active IDs and 167 proposed additions still pending at about 18:50 Pacific. Vite 7.3.2 on http://127.0.0.1:5182/ with https://api.whatupfresno.com captured at widths 390 and 1440. Windows returned 200. Offline review tested in Chromium shell 1228 for both widths, all six screenshots, four views, 15 leads and all five channel filters. No deployment or database writes.
+- SHA-256 values for the link check log, directory, plan and external offline review respectively.
+
+      e8275fce360341603e8c3c517c2733d846fe954b2e9becbc546e808565add459
+      e0d88a8bbd511d71dc0f92df5d79ccd59b63d740145a5abba713427dcb3cd5c3
+      7af817f5f8d0161401da630b0574a06026570793b5a9e994db16273c3d3fa9b7
+      6c3dbea0283fd4ff9a84288ecb4fafb5998c04664f367073b7236132140140c4
+
+## 2026-12-26 · Holiday discovery, venue schedules and editorial preview
+
+Received and reviewed Dec 26, 2026. User screenshots under C:/Users/ranve/AppData/Local/Temp/ are visual references only. Original illustrations and What Up Fresno components are used in the app. Tested on branch codex/fresno-coverage-1226, base 2b8872670f44a37a6a76c10a47f896f3d41fa5ab plus working changes. No production release.
+
+| Evidence | Finding | Local result and next action |
+| --- | --- | --- |
+| codex-clipboard-b189cb0a-f3d8-4e07-9f22-67ac3cbc7cdc.png and https://whatupfresno.com/ | Homepage included started listings, seasonal misses and an art gap. Two small priority-sorted pools and a six-hour lookback contributed. | Tested Pacific eligibility, holiday windows, repeat suppression and ranking on public data. Honor editorial pins, skip passed starts, omit weak fillers and keep venue schedules chronological. Review holiday weights after each major holiday. |
+| codex-clipboard-0269310d-b2e8-43ce-b4a1-36f33f0349f8.png and https://heyfresno.com/ | Image-first category navigation, free and all listings. | Adopted independent illustrated categories with counts from the same data as results. Seasonal, markets and free can overlap base categories. 42-day initial view, 12-month expansion. Neighborhood grouping excluded. |
+| codex-clipboard-c78a720d-85cb-4d3e-a794-a905bef67880.png and https://heyfresno.com/venues | Venue cards show what is coming up. Reference screenshot reviewed, direct web reader did not return the venue page. | Adopted venue search and next event context. Selland aliases share one schedule. Tower lounge remains distinct. Verified 62 venue groups in the initial horizon. |
+| codex-clipboard-ef6a8b3d-3deb-41b8-838b-435ce9aede30.png and https://api.whatupfresno.com/venues/save-mart-center | A large schedule benefits from switching between dense chronological rows and visual browsing. | Verified both layouts, 38 Save Mart events and two Gonzaga search results. Checked 66 Chukchansi Park events via live fallback and 12 Selland listings. Local API pagination still requires deployment. |
+| https://www.gcplayers.com/see-a-show/ and https://images.squarespace-cdn.com/content/v1/65ab252d1d35cd21d2074d37/9ce67559-0299-483c-83b9-a519f88e328b/12.png | Production-specific poster. A second Holmes image on the page is for another show. | Adopted only for matching theatre and title without existing art. Tested browser image natural width of 2500. |
+| https://www.strummersclub.com/shows/2026/12/31/nye-2027-decades-party-70s-vs-80s-vs-90s-vs-2000s-bangers and https://images.squarespace-cdn.com/content/v1/5354320ae4b0b5927b888e0b/1796870678317-KM0N6D8YNULLYPZLWGFQ/NYEstrumWEB.jpg | Organizer’s Dec 31 show and poster. | Adopted title-specific replacement of generic Ticketmaster category image. Verified in local preview. |
+| https://www.gcplayers.com/see-a-show/private-lives and https://www.eventbrite.com/e/monophonics-at-fulton-55-tickets-2006815802086 and https://www.strummersclub.com/shows/ | Feb 26 opening, March 27 ticket time and Jan 26 Merkules venue start. | Reviewed against cloud-dev snapshot. Corrections and link proposed only. |
+| https://www.cffma.com/events/marvel-munchies-mcu-1122027 and https://www.bootsinthepark.com/fresno/book and https://www.eventsfresno.com/events/sports | Market theme, festival date and hockey cross-check. | Reviewed against snapshot. Preserve existing market pin. Use earlier verified gate time. Skip unconfirmed Feb 6 hockey date. |
+| [Organizer URLs in the four drafts](../../../apps/web/src/features/stories/issues.ts) | Dated claims, admission details and event links for the Dec 26 issue. Each story carries exact primary links. | Reviewed in web reader and checked four dev routes. No footage rights inferred. Drafts excluded from production bundle. Recheck offers, door times and changing dates before publishing. |
+| [Local organizer checks](../../../workers/ingest/scripts/editorial-sources.mjs) | Independent supplemental discovery from the four public organizer sites. | Live test returned 28 Arts Council entries, five Mezcal notices including a closure, one Encore item and a multi-date announcement. These are raw leads, not new approvals. Reconcile closures, times, local area, duplicates and series manually. |
+
+The [source directory](../2026-12-26-around-town/sources.csv) and [initial leads](../2026-12-26-around-town/leads.csv) remain active. The directory feeds the local Story desk. The desk stores edits and review flags in browser storage, with a draft export. It does not publish, authenticate to social networks or attach video tools.
+
+Artifact SHA-256 values from the Dec 26 test, including the local-only candidate packet hash. No candidate records checked into git.
+
+    51b471b10bc516db32b2b7169a5339f757acf888c5ad45ec91193298de3d8bf1  apps/web/public/brand/fresno-scenes.webp
+    d8fe7a9b2ce71d4f895eaaa2d8cf9f020d97bd1cc6f69b856ad1bf80db2363bb  apps/web/public/brand/fresno-games.webp
+    5448108e2be33005d4bb4f32cf5c7c856a1e30339246a2c0a076a5b057b20cfc  apps/web/public/brand/fresno-venues.webp
+    81c4cdd9d480f8307985633499a12b844dcf486f8667b1b637caf039b864f8cf  apps/web/public/brand/around-town.webp
+    2d259ae3c10c578f0b1f58a988500b9d0a90ccac04802e9bb94406f949d809c7  apps/web/src/features/discovery/catalog.ts
+    3d929efc5789a4cb80ed038c5a880bb4c82cc5bb22e1d97ec6c64f45772be8e0  apps/web/src/features/stories/issues.ts
+    0b13e80afa5b5eb70f54745f9a0f4940b44ef6ce7c309c8cbf0d6f05e1b76642  workers/ingest/scripts/editorial-sources.mjs
+    acdc7de103c7d2948f79e78b6a9e871853995b07cd048e22966640dcb7b7badb  scripts/decision-packet.mjs
+    626f05a9dd4bbe2b0ff05955a98a9a85377d30b76fa6edc9506894f7eac40cef  verified-batch.json
+    d1c1fb4af75366b5809d8e95aaed1dbcfe94a528bfb2e721bedb85606bdce7fd  new-sources.json
+    efb1c5897211660ef2037c3ec6b790cb1d6868309b25747d067949af5cfb8c34  fresh-candidates.json
+    d101cf272aa14b62b1ce469ca364cbe7264b7a94e345ef851c0070d4be60b1d6  fresh-events.json
+
+## 2026-12-26 — Trader Joe’s in northwest Fresno
+
+**Received** 2026-12-26 from the user's Herndon tip. **Candidate** for a short local business story, outside the event approval queue. Before logging the tip, a case-insensitive Trader Joe search of 78 eligible research, story and run files found no match on the working tree based on 2b8872670f44a37a6a76c10a47f896f3d41fa5ab. Missed by this run. No publication or media clearance.
+
+Evidence checked 2026-12-26, web review only. No scraper tests.
+
+- [GV Wire, Dec 21](https://gvwire.com/2026/12/21/fresno-city-council-cleared-way-for-trader-joes-on-herndon-in-may/) — reviewed. Reports a second Fresno store confirmed to The Business Journal, a May council action allowing grocery use and a source describing talks at Herndon and Brawley. Attribute the site to reporting.
+- [Daily Fresno, Dec 22](https://dailyfresno.com/news/2026-12-22/trader-joes-herndon-brawley) — reviewed. Repeats GV Wire on the site, avoid counting as independent confirmation.
+- [Trader Joe’s directory](https://locations.traderjoes.com/ca/fresno/) — reviewed. No second address listed at review. Recheck before recording.
+- [City item 26-514](https://fresno.legistar.com/LegislationDetail.aspx?FullText=1&GUID=5925B445-E427-4B45-91F7-F1325ABDC62F&ID=8000284&Options=&Search=) — indexed excerpt supports grocery use, full record inaccessible in this check. No tenant confirmation inferred.
+- [The Business Journal](https://thebusinessjournal.com/trader-joes-new-fresno-store-brawley-crossing/) and [Fresno Bee](https://www.fresnobee.com/news/business/article318591560.html) — deferred, direct articles unavailable in this check.
+
+**Pitch** — Open with a map marked “Possible site” at Herndon and Brawley. Explain how a medical office proposal became a grocery project. End with the two open questions, the address and opening date. Add local retail openings and city land-use decisions to the next manual news sweep.
+
+## 2026-12-26 — Local news discovery
+
+Received and reviewed 2026-12-26 in response to the Herndon tip above. **Tested and adopted locally** for discovery only. Local read-only manual step and standalone repeat on Node v24.15.0 and pnpm 11.2.2, working tree based on 2b8872670f44a37a6a76c10a47f896f3d41fa5ab. No distribution rights assumed. The URLs below supplied public metadata. Counts are recent valid same-host entries before cross-feed deduplication, not verified stories.
+
+| Source checked December 26 | Local result | Decision and next check |
+|---|---:|---|
+| https://gvwire.com/category/business/feed/ | 10 | Adopted for store and council leads. Found the Herndon report missed by https://gvwire.com/feed/ (tested, 10 items, deferred as too broad). |
+| https://gvwire.com/category/local/feed/ | 10 | Adopted for local changes. Check safety-sensitive subjects manually. |
+| https://gvwire.com/category/food/feed/ | 2 | Adopted for food leads. Check local relevance. |
+| https://thebusinessjournal.com/news/retail/feed/ | 10 | Adopted for shops, restaurants and markets. Confirm owner notices. |
+| https://thebusinessjournal.com/news/real-estate/feed/ | 10 | Adopted for construction and housing. Confirm permits. |
+| https://fresnoland.org/feed/ | 10 | Adopted for public affairs and food. Check original records. |
+| https://fresnoland.org/category/development/feed/ | 2 | Adopted for land use. Check votes separately. |
+| https://abc30.com/feed/ | 16 | Adopted for local features and breaking updates. Drop out-of-host syndication. |
+| https://munroreview.com/feed/ | 2 | Adopted for arts. Confirm organizer dates. |
+| https://dailyfresno.com/news | 12 | Adopted for roundups using dated cards. Trace origin and monitor markup. |
+| https://www.fresno.gov/feed/ | stale | Tested, deferred. Latest June 17. Use https://agendas.fresno.gov/ as a manual lead only, no automated verification. |
+| https://www.instagram.com/fresnouncensored/?hl=en | manual | User-supplied clip lead retained in existing checklist. Rotation tested, account content not accessed in this run. |
+
+At 2026-12-27T04:29:38Z the isolated chat-mode news step collected 82 distinct recent links, 28 topics, five picks and no source warnings. The repeat found 28 seen and zero new topics. The two Herndon links clustered as one tentative location lead in position two without a brand-specific ranking rule. The six sensitive exclusions and ten unclassified local items are outside the pitch count. Inspect false negatives each run. Full event promotion, publication and social account access were outside this test.
+
+Additional reviewed feed leads from that run, received December 26, all **candidate** with metadata and grouping tested only. Confirm independently before writing.
+
+- https://abc30.com/story/stevens-bicycles-clovis-closing-71-years/20185316/ and https://abc30.com/story/stevens-bicycles-clovis-close-more-70-years/20198694/ — same outlet and closure. Verify last trading day.
+- https://thebusinessjournal.com/cracked-pepper-cafe-opens-fresno-city-hall/ — verify current public hours and building access.
+- https://abc30.com/story/clovis-butcher-cuts-rest-masterpieces/20198271/ — verify creator and rights before any reuse.
+- https://abc30.com/post/nick-benedetto-expected-become-fresno-states-head-coach-espn-sources-say/20197719/ — verify school announcement before reporting.
+
+SHA-256 of tested discovery files and private outputs
+
+    8973dca893348d258ce034685b08f5815bff753c9607b41ff31ffc337e9d8aed  workers/ingest/scripts/discover-stories.mjs
+    8352fb959f1112ac2a4680b4c2a7ee5c3ab3fe6871820082ef0c513750da7629  workers/ingest/scripts/story-discovery.mjs
+    bab0340dbc069a7514d133a996da62d84752ebe15e1a33deec6c34983335717b  workers/ingest/scripts/story-discovery.test.mjs
+    720982d5ae0cd3ae145c300f74832c265d3be2b605c2b677cd86e66282f55bc2  scripts/ingest-promote-all.sh
+    bfdcbba35fb6ab9a3d7a2ff9c41edea87e4f8b7c3bb57bb3dcfef75c954efd8e  scripts/ingest-scheduled-local.sh
+    e163d2227eed051c1a274881cdc23f059e9b0536b79712e75e6b5a1308d8c16d  package.json
+    e0d88a8bbd511d71dc0f92df5d79ccd59b63d740145a5abba713427dcb3cd5c3  docs/research/2026-12-26-around-town/sources.csv
+    d0e50efbdffc5772175f4def4ee626e8477affe37fd6b289f953de5c1b0b1cc9  Fresno-story-discovery-2026-12-26.txt
+    e850c32b5738b50c17456205e768ec5a72c21cf35d9c13443ffef927a9bb9e7e  Fresno-story-discovery-2026-12-26.json

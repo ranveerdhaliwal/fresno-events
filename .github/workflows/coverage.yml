@@ -1,0 +1,34 @@
+name: Public calendar coverage
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 16 * * *"
+permissions:
+  contents: read
+concurrency: public-calendar-coverage
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.2.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @fresno-events/shared build
+      - name: Compare public calendar and organizer dates
+        run: pnpm ingest:watch "$RUNNER_TEMP/coverage.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage.json
+          retention-days: 14
+          if-no-files-found: error

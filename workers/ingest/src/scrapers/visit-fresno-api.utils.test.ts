@@ -27,9 +27,10 @@ describe("visit-fresno-api.utils", () => {
     );
   });
 
-  it("buildVisitFresnoDateRanges splits a 30-day horizon into weekly windows", () => {
+  it("buildVisitFresnoDateRanges splits a 45-day horizon into weekly windows", () => {
     const ranges = buildVisitFresnoDateRanges(new Date("2026-05-23T12:00:00Z"));
-    expect(ranges.length).toBeGreaterThanOrEqual(4);
+    expect(ranges).toHaveLength(7);
+    expect(ranges.at(-1)?.end.toISOString()).toBe("2026-07-07T12:00:00.000Z");
     expect(ranges[0]?.start.toISOString().slice(0, 10)).toBe("2026-05-23");
   });
 

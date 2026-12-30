@@ -14,8 +14,8 @@
 
 .website {
   display: inline-block;
-  margin: 12px 0 24px;
-  color: var(--coral);
+  margin: 0 0 14px;
+  color: var(--mustard);
   font-weight: var(--text-weight-bold);
 }
 
@@ -36,5 +36,43 @@
 .back {
   display: inline-block;
   margin-top: 24px;
-  color: var(--coral);
+  color: var(--mustard);
+}
+
+.details {
+  color: var(--surface-card);
+  margin-bottom: 24px;
+}
+.details summary {
+  cursor: pointer;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+.sectionTitle {
+  margin-bottom: 12px;
+}
+
+.masthead {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.art {
+  aspect-ratio: 1;
+  width: 150px;
+  flex: none;
+  box-shadow: var(--shadow-card-on-page);
+  border: var(--border-card-on-page);
+}
+@media (max-width: 600px) {
+  .masthead {
+    gap: 12px;
+  }
+  .art {
+    width: 92px;
+  }
+  .wrap h1 {
+    font-size: 21px;
+  }
 }

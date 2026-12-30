@@ -34,7 +34,7 @@ function all(table, select, status, extra = {}) {
   }
 }
 const candidates = all('event_candidates', 'id,status,normalized_event,matched_event_id,canonical_candidate_id,occurrence_id', 'in.(pending_review,needs_changes,awaiting_enrichment)');
-const events = all('events', 'id,slug,title,start_ts,end_ts,status,source,source_event_id,external_url,ticket_url,series_id,occurrence_id,venues(name,address,city,lat,lng)', 'eq.scheduled');
+const events = all('events', 'id,slug,title,category,start_ts,end_ts,status,source,source_event_id,external_url,ticket_url,series_id,occurrence_id,venues(name,address,city,lat,lng)', 'eq.scheduled');
 const report = {
   generatedAt: new Date().toISOString(), target: vars.SUPABASE_URL,
   ...inspectEventQuality(candidates, events),
@@ -45,6 +45,7 @@ if (!report.geocodePreview.ok || !report.preApproveAudit.ok) throw Error('Review
 const outArg = process.argv.find(arg => arg.startsWith('--out='));
 if (!outArg) throw Error('Pass --out=<review report.json>; this audit never mutates records');
 if (process.argv.includes('--coverage')) {
+  console.log('Published starts by horizon', report.forward.windows.map(w=>[w.days,w.starts]), 'Check source horizons', report.forward.sources.filter(s=>s.check));
   try {
     const receipt = JSON.parse(fs.readFileSync(path.join(root,'docs/operations/2026-12-14-discovery/receipt.json'),'utf8'));
     const since = new Date(Date.now() - 365 * 86400000).toISOString();

@@ -97,7 +97,7 @@ export interface VisitFresnoDateRange {
 }
 
 /** Weekly windows + paginated `limit` keep responses small; unfiltered queries can exceed 16MB. */
-export function buildVisitFresnoDateRanges(now: Date, windowDays = 7, horizonDays = 30): VisitFresnoDateRange[] {
+export function buildVisitFresnoDateRanges(now: Date, windowDays = 7, horizonDays = 45): VisitFresnoDateRange[] {
   const ranges: VisitFresnoDateRange[] = [];
   const windowMs = windowDays * 86_400_000;
   const endHorizon = now.getTime() + horizonDays * 86_400_000;

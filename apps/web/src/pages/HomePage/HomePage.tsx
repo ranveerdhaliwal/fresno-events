@@ -1,3 +1,5 @@
+import { AroundTown } from "@/features/stories/Stories";
+import { CategoryShelf, VenueShelf } from "@/features/discovery/Explore";
 import { PageChrome } from "@/components/PageChrome";
 import { Text } from "@/components/Text";
 import { AdSlot } from "@/components/AdSlot";
@@ -15,11 +17,20 @@ export function HomePage() {
   return (
     <PageChrome mobileNav={{ variant: "home" }}>
       <div className={styles.home} data-testid="home-page">
-        <Text variant="header1" tone="onPage" stroke="onDark" className={styles.pageTitle}>
+        <Text
+          variant="header1"
+          tone="onPage"
+          stroke="onDark"
+          className={styles.pageTitle}
+        >
           Events in Fresno &amp; the Central Valley
         </Text>
         <FeaturedEvents />
+        <a href="#upcoming" className={styles.upcomingLink}>Jump to upcoming events ↓</a>
         <AdSlot variant="banner-wide" />
+        <CategoryShelf />
+        <AroundTown />
+        <VenueShelf />
         <TodayStrip />
         <section id="upcoming" className={styles.upcomingSection}>
           <UpcomingEvents />

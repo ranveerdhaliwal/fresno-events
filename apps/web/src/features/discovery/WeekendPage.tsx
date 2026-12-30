@@ -1,3 +1,4 @@
+import { validPlan, type Plan } from "./plans";
 import { areas, inArea } from "@/lib/area";
 import { eventCategories } from "@fresno-events/shared";
 import { useState } from "react";
@@ -54,7 +55,8 @@ export function weekendSearch(raw: Record<string, unknown>): Options {
   return out;
 }
 
-export function homeSearch(raw: Record<string, unknown>): Options & { scope?: "today" | "weekend" } {
+export function homeSearch(raw: Record<string, unknown>): Options & { scope?: "today" | "weekend"; plan?: Plan } {
+  if (!raw.scope && validPlan(raw.plan)) return { plan: raw.plan };
   if (raw.scope === "weekend") return { ...weekendSearch(raw), scope: "weekend" };
   return raw.scope === "today" ? { scope: "today" } : {};
 }

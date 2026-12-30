@@ -13,7 +13,7 @@ export const scrape: ScraperRun = async ctx => {
   const events = new Map<string, NonNullable<ReturnType<typeof parseLibraryEvent>>>();
   const fetchUrls: string[] = [];
   const errors: { source: string; message: string; recoverable: boolean }[] = [];
-  const until = new Date(ctx.now.getTime() + 30 * 86_400_000);
+  const until = new Date(ctx.now.getTime() + 45 * 86_400_000);
   try {
     for (let page = 1; page <= 10; page += 1) {
       const url = new URL("https://fresnolibrary.libcal.com/ajax/calendar/list");

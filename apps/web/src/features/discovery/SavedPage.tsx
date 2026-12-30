@@ -7,6 +7,7 @@ import { useSeoHead } from "@/lib/seo/useSeoHead";
 import { buildNoIndexSeo } from "@/lib/seo/page-seo";
 import { formatPacificDateTimeLabel } from "@/lib/pacific-time";
 import { checkSaved, draft, type Saved } from "./saved";
+import { FollowedVenues } from "./FollowVenue";
 import { useSaved } from "./useSaved";
 import styles from "./Discovery.module.css";
 
@@ -137,6 +138,7 @@ export function SavedPage() {
         </div>
         <output>{message}</output>
         <p>Submissions open an email draft for editorial review. Nothing is sent automatically.</p>
+        <FollowedVenues />
       </main>
     </PageChrome>
   );

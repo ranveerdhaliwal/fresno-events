@@ -63,3 +63,10 @@ describe("event-price.utils", () => {
     ).toBe("Donations welcome");
   });
 });
+
+it("sends library visitors to registration without inferring free admission",()=>{
+ const program={source:"api:fresno-library",ticketUrl:"https://fresnolibrary.libcal.com/event/123"};
+ expect(formatListPrice(program)).toBe("Check registration");
+ expect(formatDetailPrice(program)).toBe("Check registration");
+ expect(formatListPrice({...program,priceMin:5})).toBe("$5");
+});

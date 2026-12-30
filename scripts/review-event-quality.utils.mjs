@@ -1,3 +1,4 @@
+import { forwardCoverage, reconcile } from "./forward-coverage.mjs";
 const normalize = value => String(value ?? '').toLowerCase().replace(/\(\d{4}-\d{2}-\d{2}\)/g, '').replace(/[^a-z0-9]/g, '');
 export function distanceMiles(a, b) {
   const rad = value => value * Math.PI / 180;
@@ -46,7 +47,7 @@ export function inspectEventQuality(candidates, events) {
   const published = events.filter(r => r.status === 'scheduled');
   const records = [
     ...pending.map(r => ({ kind: 'candidate', id: r.id, source: r.source ?? r.normalized_event?.source, event: r.normalized_event, occurrenceId: r.occurrence_id, matchedEventId: r.matched_event_id })),
-    ...published.map(r => { const v = Array.isArray(r.venues) ? r.venues[0] : r.venues; return { kind: 'published', id: r.id, source: r.source, occurrenceId: r.occurrence_id, event: { title: r.title, startTs: r.start_ts, endTs: r.end_ts, seriesId: r.series_id, venueName: v?.name, venueAddress: v?.address, venueCity: v?.city, venueLat: v?.lat, venueLng: v?.lng } }; })
+    ...published.map(r => { const v = Array.isArray(r.venues) ? r.venues[0] : r.venues; return { kind: 'published', id: r.id, source: r.source, occurrenceId: r.occurrence_id, event: { title: r.title, category:r.category, externalUrl:r.external_url, ticketUrl:r.ticket_url, startTs: r.start_ts, endTs: r.end_ts, seriesId: r.series_id, venueName: v?.name, venueAddress: v?.address, venueCity: v?.city, venueLat: v?.lat, venueLng: v?.lng } }; })
   ];
   const issues = []; const groups = new Map(); const series = new Map(); const pins = new Map();
   for (const r of records) {
@@ -91,5 +92,8 @@ export function inspectEventQuality(candidates, events) {
     peers.push(r); byHeadlineVenue.set(key, peers);
   }
   const tourismRanges = tourismDateRanges(pending);
-  return { tourismDateRanges: tourismRanges, summary: { tourismDateRanges: tourismRanges.length, candidatesScanned: pending.length, publishedScanned: published.length, issues: issues.length, duplicateGroups: duplicateGroups.length, seriesGaps: seriesGaps.length, suspiciousSharedPins: suspiciousSharedPins.length, possibleDoorShowPairs: possibleDoorShowPairs.length }, issues, duplicateGroups, seriesGaps, suspiciousSharedPins, possibleDoorShowPairs };
+  const evidence = records.map(r => ({ ...r.event, source:r.source, id:r.id, matchedEventId:r.matchedEventId, kind:r.kind }));
+  const forward = forwardCoverage(evidence.filter(r => r.kind === "published"));
+  const crossSource = reconcile(evidence);
+  return { forward, crossSource, tourismDateRanges: tourismRanges, summary: { crossSourcePairs:crossSource.length, tourismDateRanges: tourismRanges.length, candidatesScanned: pending.length, publishedScanned: published.length, issues: issues.length, duplicateGroups: duplicateGroups.length, seriesGaps: seriesGaps.length, suspiciousSharedPins: suspiciousSharedPins.length, possibleDoorShowPairs: possibleDoorShowPairs.length }, issues, duplicateGroups, seriesGaps, suspiciousSharedPins, possibleDoorShowPairs };
 }

@@ -44,7 +44,28 @@
   margin-left: auto;
 }
 
+.plan {
+  margin-left: auto;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 22px;
+  border: 2px solid var(--ink);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .plan {
+    width: 100%;
+  }
+}
+
 .chips {
+  flex-wrap: wrap;
   display: flex;
   gap: 6px;
   padding: 6px 0 14px;

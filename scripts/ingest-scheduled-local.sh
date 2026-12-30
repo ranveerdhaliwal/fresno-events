@@ -141,6 +141,24 @@ else
   scheduled_record_step "maintenance" "skipped" "INGEST_SCHEDULED_SKIP_MAINTENANCE=1"
 fi
 
+if [[ "${INGEST_ENRICHMENT_MODE:-worker}" == chat ]]; then
+  leads="$LOG_DIR/run-$STAMP-organizers.json"
+  if node "$REPO_ROOT/workers/ingest/scripts/editorial-sources.mjs" "$leads"; then
+    scheduled_record_step "organizer-leads" "pending" "Review source statuses, reconcile $leads and check the social directory manually"
+  else
+    scheduled_record_step "organizer-leads" "pending" "Report unavailable. Check the organizer list manually."
+  fi
+fi
+
+# Read-only editorial pass for manual runs, independent of event approvals and model provider.
+if [[ "${INGEST_MANUAL_PROMOTE:-}" == 1 || "${INGEST_ENRICHMENT_MODE:-worker}" == chat ]]; then
+  if INGEST_SCHEDULED_LOG_DIR="$LOG_DIR" STORY_RUN_STAMP="$STAMP" node "$REPO_ROOT/workers/ingest/scripts/discover-stories.mjs"; then
+    scheduled_record_step "story-leads" "pending" "Check $LOG_DIR/run-$STAMP-stories.txt for new leads, source gaps and manual checks. Report stories separately."
+  else
+    scheduled_record_step "story-leads" "pending" "Discovery unavailable or no recent feed data. Retry pnpm stories:discover and review sources manually."
+  fi
+fi
+
 scheduled_emit_cursor_review
 
 if scheduled_maintenance_had_failure; then

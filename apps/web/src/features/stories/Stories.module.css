@@ -1,0 +1,200 @@
+.section {
+  padding: 28px var(--page-gutter);
+  border-bottom: var(--divider-rule);
+  scroll-margin-top: 76px;
+}
+.section header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.section header a,
+.story > a {
+  color: var(--mustard);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.archive,
+.feature {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.feature {
+  grid-template-columns: 1.08fr 1fr;
+}
+.feature > .card:first-child {
+  grid-row: span 2;
+}
+.card,
+.paper {
+  background: var(--surface-card);
+  color: var(--text-primary);
+  border: var(--border-card-on-page);
+  box-shadow: var(--shadow-card-on-page);
+  text-decoration: none;
+  overflow: hidden;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.visual {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.35;
+}
+.art {
+  width: 100%;
+  aspect-ratio: 1.5;
+  background: url("/brand/around-town.webp");
+  background-size: 200% 200%;
+}
+.visual .art {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px;
+  align-items: flex-start;
+}
+.copy p {
+  margin: 0 0 16px;
+  line-height: 1.45;
+}
+.tag {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #853419;
+}
+.card h3,
+.story h1,
+.story h2 {
+  font: 400 clamp(20px, 1.65vw, 29px)/1.23 var(--font-display);
+  margin: 8px 0 12px;
+}
+.copy small {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  font-weight: 600;
+}
+.feature .card:not(:first-child) {
+  flex-direction: row;
+}
+.feature .card:not(:first-child) .visual {
+  width: 39%;
+  aspect-ratio: auto;
+}
+.feature .card:not(:first-child) .art {
+  height: 100%;
+  width: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.feature .card:not(:first-child) p {
+  display: none;
+}
+.feature .card:not(:first-child) h3 {
+  font-size: clamp(17px, 1.36vw, 23px);
+}
+.card:is(:hover, :focus-visible) h3 {
+  text-decoration: underline;
+  text-decoration-color: #a23c23;
+  text-underline-offset: 4px;
+}
+.story {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 30px var(--page-gutter);
+}
+.paper {
+  margin: 22px 0;
+}
+.body {
+  padding: clamp(22px, 4vw, 52px);
+  font-size: 18px;
+  line-height: 1.6;
+}
+.body p {
+  margin: 0 0 22px;
+}
+.story h1 {
+  font-size: clamp(28px, 3.3vw, 49px);
+  line-height: 1.13;
+  margin: 12px 0 16px;
+}
+.story h2 {
+  font-size: 22px;
+}
+.story .intro {
+  font-size: 1.1em;
+}
+.story aside {
+  border-top: 1px dashed currentColor;
+  margin-top: 20px;
+  padding: 15px 0;
+}
+.story aside a {
+  display: inline-block;
+  color: #174f6d;
+  margin: 0 18px 12px 0;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+@media (max-width: 940px) {
+  .feature {
+    grid-template-columns: 1fr;
+  }
+  .feature .card:not(:first-child) .visual {
+    width: 35%;
+  }
+  .feature .card:not(:first-child) .art {
+    min-width: 100%;
+    min-height: 100%;
+  }
+}
+@media (max-width: 680px) {
+  .archive {
+    grid-template-columns: 1fr;
+  }
+  .copy {
+    padding: 14px;
+  }
+  .body {
+    font-size: 17px;
+  }
+  .story {
+    padding-inline: 12px;
+  }
+  .feature .card:not(:first-child) .visual {
+    width: 32%;
+  }
+  .feature .card:not(:first-child) h3 {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .feature .card:not(:first-child) p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 15px;
+  }
+}

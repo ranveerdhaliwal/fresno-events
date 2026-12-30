@@ -1,0 +1,13 @@
+{
+  "key": "good-company-players",
+  "promoteSource": "goodcompanyplayers",
+  "label": "Good Company Players",
+  "enabled": true,
+  "strategy": "api",
+  "listingUrl": "https://www.gcplayers.com/see-a-show/",
+  "eventSource": "scrape:www.gcplayers.com",
+  "sourceHostname": "www.gcplayers.com",
+  "ingestLane": "direct",
+  "detailMode": "api_embedded",
+  "minEventsWarn": 1
+}

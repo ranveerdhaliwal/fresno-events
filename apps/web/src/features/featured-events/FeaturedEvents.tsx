@@ -64,13 +64,15 @@ export function FeaturedEvents() {
             ))}
           </div>
         </div>
-        <aside className={styles.side}>
-          <PopularList
-            title="BIGGEST EVENTS THIS MONTH"
-            events={biggestMonth}
-            renderAdminEdit={(eventId) => <AdminEditLink eventId={eventId} />}
-          />
-        </aside>
+        {biggestMonth.length > 0 && (
+          <aside className={styles.side}>
+            <PopularList
+              title="BIGGEST EVENTS THIS MONTH"
+              events={biggestMonth}
+              renderAdminEdit={(eventId) => <AdminEditLink eventId={eventId} />}
+            />
+          </aside>
+        )}
       </div>
     </section>
   );

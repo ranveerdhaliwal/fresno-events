@@ -243,12 +243,16 @@ export async function getVenueFromSupabase(env: Env, slug: string): Promise<Venu
     venue_id: `eq.${venue.id}`,
     status: `in.(${scheduledStatuses.join(",")})`,
     start_ts: `gte.${now.toISOString()}`,
-    order: "priority.asc,start_ts.asc",
-    limit: "50"
+    order: "start_ts.asc,id.asc",
+    limit: "200"
   });
-
-  const eventRows = await fetchEventRows(url, key, eventParams);
-
+  const eventRows: SupabaseEventRow[] = [];
+  for (;;) {
+    eventParams.set("offset", String(eventRows.length));
+    const batch = await fetchEventRows(url, key, eventParams);
+    eventRows.push(...batch);
+    if (batch.length < 200) break;
+  }
   return {
     venue,
     upcomingEvents: eventRows.map(mapEventRow)
