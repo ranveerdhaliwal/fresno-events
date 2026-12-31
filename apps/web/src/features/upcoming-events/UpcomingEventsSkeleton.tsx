@@ -7,7 +7,7 @@ import styles from "./UpcomingEvents.module.css";
 
 function SectionBlockSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <section className={styles.sectionBlock}>
+    <section data-testid="section-block-skeleton" className={styles.sectionBlock}>
       <div className={styles.toolbar}>
         <Skeleton height={14} width={120} />
         <Skeleton height={12} width={160} />

@@ -29,7 +29,7 @@ export function EventMapFilters({
 }: EventMapFiltersProps) {
   return (
     <div className={styles.filters} data-testid="event-map-filters">
-      <input
+      <input data-testid="event-map-filters-map-filter"
         className={styles.searchInput}
         value={q}
         onChange={(event) => onQueryChange(event.target.value)}

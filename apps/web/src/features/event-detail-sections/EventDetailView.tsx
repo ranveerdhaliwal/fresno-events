@@ -407,14 +407,14 @@ export function EventDetailLoading() {
 
 export function EventDetailError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className={styles.error}>
+    <div data-testid="event-detail-error" className={styles.error}>
       <Text variant="header1" tone="onPage" as="h1">
         Event not available
       </Text>
       <Text variant="body1" tone="mutedOnPage" as="p">
         This listing may have moved or failed to load.
       </Text>
-      <button type="button" onClick={onRetry}>
+      <button data-testid="event-detail-error-on-retry" type="button" onClick={onRetry}>
         Retry
       </button>
       <Link to="/">← Back home</Link>

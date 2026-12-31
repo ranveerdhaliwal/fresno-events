@@ -23,7 +23,7 @@ export function AdminScheduleOptions({
   const hasStartTime = draft.startTime.trim().length > 0;
 
   return (
-    <div
+    <div data-testid="admin-schedule-options"
       className={cn(styles.root, highlightChanged && styles.rootChanged)}
       role="group"
       aria-label="Schedule options"

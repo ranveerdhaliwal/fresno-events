@@ -26,7 +26,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
   const selected = dates.includes(date) ? date : "";
   return (
     <PageChrome mobileNav={{ variant: "day", title: "GUIDE" }}>
-      <main className={styles.page}>
+      <main data-testid="guide-page" className={styles.page}>
         <header className={styles.banner}>
           <span>
             {archive
@@ -57,14 +57,14 @@ export function GuidePage({ guide }: { guide: Guide }) {
           <p>Loading dates…</p>
         ) : query.error ? (
           <p>
-            Schedule unavailable. <button onClick={() => query.refetch()}>Retry</button>
+            Schedule unavailable. <button data-testid="guide-page-retry" onClick={() => query.refetch()}>Retry</button>
           </p>
         ) : !items.length ? (
           <p>No confirmed dates in this window.</p>
         ) : (
           <>
             <div className={styles.controls}>
-              <select aria-label="Choose a date" value={selected} onChange={(e) => setDate(e.target.value)}>
+              <select data-testid="guide-page-choose-a-date" aria-label="Choose a date" value={selected} onChange={(e) => setDate(e.target.value)}>
                 <option value="">All dates</option>
                 {dates.map((d) => (
                   <option key={d} value={d}>

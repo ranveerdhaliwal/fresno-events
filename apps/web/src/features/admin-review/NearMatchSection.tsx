@@ -17,7 +17,7 @@ export const NearMatchSection = memo(function NearMatchSection({
   }
 
   return (
-    <section className={styles.section} aria-label="Possibly the same show">
+    <section data-testid="near-match-section" className={styles.section} aria-label="Possibly the same show">
       <div className={styles.header}>
         <h3 className={styles.heading}>Possibly the same show</h3>
         <p className={styles.hint}>
@@ -39,7 +39,7 @@ export const NearMatchSection = memo(function NearMatchSection({
               ) : null}
             </div>
             <div className={styles.actions}>
-              <button type="button" className={styles.reviewButton} onClick={() => onSelectCandidate(row.id)}>
+              <button data-testid="near-match-section-on-select-candidate" type="button" className={styles.reviewButton} onClick={() => onSelectCandidate(row.id)}>
                 Review
               </button>
               {row.sourceUrl ? (

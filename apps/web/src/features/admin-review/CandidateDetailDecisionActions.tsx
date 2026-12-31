@@ -52,7 +52,7 @@ export function CandidateDetailDecisionBar({
   ...props
 }: CandidateDetailDecisionActionsProps & { className?: string }) {
   return (
-    <div className={className}>
+    <div data-testid="candidate-detail-decision-bar" className={className}>
       <div className={styles.detailActionsPrimary}>
         <CandidateDetailDecisionActions {...props} />
       </div>

@@ -45,7 +45,7 @@ export function PublishedEventList({
 
   if (items.length === 0) {
     return (
-      <div className={listStyles.empty}>
+      <div data-testid="published-event-list" className={listStyles.empty}>
         {searchMode ? (
           <>
             No published events match <strong>{searchQuery.trim()}</strong>.
@@ -63,7 +63,7 @@ export function PublishedEventList({
   );
 
   return (
-    <div className={listStyles.list} data-admin-list>
+    <div data-testid="published-event-list" className={listStyles.list} data-admin-list>
       <div className={listStyles.toolbar}>
         <label className={listStyles.selectAll}>
           <input

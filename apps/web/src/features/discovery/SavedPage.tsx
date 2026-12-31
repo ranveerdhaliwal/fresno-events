@@ -15,8 +15,8 @@ export function SaveActions({ event }: { event: Saved }) {
   const saved = items.some((e) => e.id === event.id);
   return (
     <>
-      <div className={styles.controls}>
-        <button
+      <div data-testid="save-actions" className={styles.controls}>
+        <button data-testid="save-actions-save"
           aria-pressed={saved}
           onClick={() => save(saved ? items.filter((e) => e.id !== event.id) : [...items, event])}
         >
@@ -59,7 +59,7 @@ export function SavedPage() {
   useSeoHead(buildNoIndexSeo("Saved events | What Up Fresno", "Your plans on this device.", "/saved"));
   return (
     <PageChrome mobileNav={{ variant: "day", title: "SAVED" }}>
-      <main className={styles.page}>
+      <main data-testid="saved-page" className={styles.page}>
         <header className={styles.banner}>
           <h1>Saved events</h1>
           <p>Stored in this browser. Only checked public links are included when you share.</p>
@@ -70,7 +70,7 @@ export function SavedPage() {
         {query.error && (
           <p>
             Showing saved details. Dates couldn’t be verified.{" "}
-            <button onClick={() => query.refetch()}>Retry</button>
+            <button data-testid="saved-page-retry" onClick={() => query.refetch()}>Retry</button>
           </p>
         )}
         {items.map((item) => {
@@ -97,7 +97,7 @@ export function SavedPage() {
               <p>{formatPacificDateTimeLabel(update?.startTs ?? item.startTs)}</p>
               {update?.status === "scheduled" && (
                 <label>
-                  <input
+                  <input data-testid="saved-page-input"
                     type="checkbox"
                     checked={selected.includes(item.id)}
                     onChange={(e) => {
@@ -116,7 +116,7 @@ export function SavedPage() {
                     View event
                   </Link>
                 )}
-                <button
+                <button data-testid="saved-page-remove"
                   onClick={() => {
                     setMessage("");
                     save(items.filter((x) => x.id !== item.id));
@@ -130,7 +130,7 @@ export function SavedPage() {
         })}
         <div className={styles.controls}>
           {shareable.length > 0 && !query.error && (
-            <button onClick={share}>Share selected ({shareable.length})</button>
+            <button data-testid="saved-page-share" onClick={share}>Share selected ({shareable.length})</button>
           )}
           <Link to="/this-weekend">Explore this weekend</Link>
           <a href={draft()}>Submit an event</a>

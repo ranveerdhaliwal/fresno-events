@@ -29,7 +29,7 @@ export function DateChip({ dayShort, dayNum, monthShort, variant, className }: D
   }
 
   return (
-    <div className={cn(styles.chip, styles[variant], className)}>
+    <div data-testid="date-chip" className={cn(styles.chip, styles[variant], className)}>
       <Text variant="eyebrow" tone={variant === "row" ? "accent" : "onCard"} as="span" className={styles.dow}>
         {dayShort}
       </Text>

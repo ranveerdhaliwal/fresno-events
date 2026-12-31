@@ -19,7 +19,7 @@ export const PrimaryCandidateBanner = memo(function PrimaryCandidateBanner({
   const statusLabel = primaryCandidate.status.replace(/_/g, " ");
 
   return (
-    <div className={styles.banner} role="status">
+    <div data-testid="primary-candidate-banner" className={styles.banner} role="status">
       <div className={styles.copy}>
         <p className={styles.title}>
           <Link2 className={styles.icon} aria-hidden />

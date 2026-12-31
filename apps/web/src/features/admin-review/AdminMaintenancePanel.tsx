@@ -171,7 +171,7 @@ function resultTitle(
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className={styles.stat}>
+    <div data-testid="stat" className={styles.stat}>
       <Text variant="body1" tone="onCard" className={styles.statValue}>
         {value}
       </Text>
@@ -196,7 +196,7 @@ function ResultBody({ result }: { result: MaintenanceOpResult }) {
     const linkExamples = s.linkExamples;
     return (
       <>
-        <div className={styles.stats}>
+        <div data-testid="result-body" className={styles.stats}>
           <Stat label={result.dryRun ? "Rows to update" : "Rows updated"} value={s.changed} />
           <Stat
             label={result.dryRun ? "Link groups" : "Link groups touched"}
@@ -227,7 +227,7 @@ function ResultBody({ result }: { result: MaintenanceOpResult }) {
     const s = normalizePublishedOrphanSummary(result.orphans.summary);
     return (
       <>
-        <div className={styles.stats}>
+        <div data-testid="result-body" className={styles.stats}>
           <Stat label="Scheduled scanned" value={s.scheduledScanned} />
           <Stat label="Duplicate groups" value={s.duplicateGroups} />
           <Stat
@@ -265,7 +265,7 @@ function ResultBody({ result }: { result: MaintenanceOpResult }) {
     const s = result.addresses.summary;
     return (
       <>
-        <div className={styles.stats}>
+        <div data-testid="result-body" className={styles.stats}>
           <Stat label="Scanned" value={s.scanned} />
           <Stat label={result.dryRun ? "Candidates to fix" : "Candidates fixed"} value={s.candidateUpdates} />
           <Stat label={result.dryRun ? "Venues to fix" : "Venues fixed"} value={s.venueUpdates} />
@@ -281,7 +281,7 @@ function ResultBody({ result }: { result: MaintenanceOpResult }) {
     const s = result.geocode.summary;
     return (
       <>
-        <div className={styles.stats}>
+        <div data-testid="result-body" className={styles.stats}>
           {result.dryRun ? (
             <>
               <Stat label="Scanned" value={s.scanned} />
@@ -320,7 +320,7 @@ function ResultBody({ result }: { result: MaintenanceOpResult }) {
 
     return (
       <>
-        <div className={styles.stats}>
+        <div data-testid="result-body" className={styles.stats}>
           <Stat label="Scanned" value={totalScanned} />
           <Stat
             label={result.dryRun ? "Would change" : "Updated"}
@@ -398,7 +398,7 @@ export function AdminMaintenancePanel({
   }, [collapsed]);
 
   return (
-    <section className={styles.panel} aria-label="Queue maintenance">
+    <section data-testid="admin-maintenance-panel" className={styles.panel} aria-label="Queue maintenance">
       <div className={styles.header}>
         <div className={styles.intro}>
           <Text variant="body2" tone="onCard" className={styles.introTitle}>
@@ -414,7 +414,7 @@ export function AdminMaintenancePanel({
             </Text>
           ) : null}
         </div>
-        <button
+        <button data-testid="admin-maintenance-panel-set-collapsed"
           type="button"
           className={styles.collapseToggle}
           onClick={() => setCollapsed((value) => !value)}

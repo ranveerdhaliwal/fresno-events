@@ -10,7 +10,7 @@ export function PrivacyPage() {
 
   return (
     <PageChrome mobileNav={{ variant: "day", title: "PRIVACY" }}>
-      <article className={styles.article}>
+      <article data-testid="privacy-page" className={styles.article}>
         <Text variant="header1" tone="onPage" stroke="onDark" as="h1">
           Privacy Policy
         </Text>

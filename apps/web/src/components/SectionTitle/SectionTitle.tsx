@@ -43,7 +43,7 @@ export function SectionTitle({
   const scriptLabel = script ? capitalizeScriptPhrase(script) : null;
 
   return (
-    <Component className={cn(styles.root, styles[size], className)}>
+    <Component data-testid="section-title" className={cn(styles.root, styles[size], className)}>
       {scriptLabel ? (
         <Text
           variant="script"

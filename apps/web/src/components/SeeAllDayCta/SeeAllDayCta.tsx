@@ -15,7 +15,7 @@ export function SeeAllDayCta({ date, count }: SeeAllDayCtaProps) {
   const label = `See all ${count} events on ${dayLabel} →`;
 
   return (
-    <div className={styles.wrap}>
+    <div data-testid="see-all-day-wrap" className={styles.wrap}>
       <Button
         to="/day/$date"
         params={{ date }}

@@ -48,7 +48,7 @@ function RowList({
   const selected = rows.find((row) => row.id === selectedId) ?? null;
 
   return (
-    <div className={patternStyles.list}>
+    <div data-testid="row-list" className={patternStyles.list}>
       {rows.map((row) => (
         <SelectableEventRow
           key={row.id}

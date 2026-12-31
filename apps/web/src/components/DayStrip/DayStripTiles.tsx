@@ -44,7 +44,7 @@ export function DayStripTiles({ tiles, selectedIso, onSelectDate, tileWidth }: D
 
         if (onSelectDate) {
           return (
-            <button
+            <button data-testid="day-strip-tiles-on-select-date"
               key={tile.isoDate}
               type="button"
               className={className}

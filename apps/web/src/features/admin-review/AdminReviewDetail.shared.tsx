@@ -18,7 +18,7 @@ export function EmptyDetail({ statusFilter }: { statusFilter: CandidateStatusFil
         : statusFilter.replace(/_/g, " ");
 
   return (
-    <div className={styles.detailPanePlaceholder}>
+    <div data-testid="empty-detail" className={styles.detailPanePlaceholder}>
       <ShieldAlert className="size-6" />
       <p>
         Select a candidate from the list to review. Currently showing the{" "}

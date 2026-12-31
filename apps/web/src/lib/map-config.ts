@@ -15,8 +15,7 @@ export const MAP_TILE_ATTRIBUTION =
 
 /** Vite needs explicit default marker assets — call once at module scope. */
 export function patchLeafletMarkerIcons(): void {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access
-  delete (L.Icon.Default.prototype as any)._getIconUrl;
+  Reflect.deleteProperty(L.Icon.Default.prototype, "_getIconUrl");
   L.Icon.Default.mergeOptions({
     iconRetinaUrl: markerIcon2x,
     iconUrl: markerIcon,

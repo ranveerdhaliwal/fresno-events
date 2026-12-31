@@ -33,10 +33,10 @@ function SeriesLinkRow({
   onOpen?: () => void;
 }) {
   return (
-    <li className={styles.row}>
+    <li data-testid="series-link-row" className={styles.row}>
       <div className={styles.rowMain}>
         {onOpen ? (
-          <button type="button" className={styles.rowOpen} onClick={onOpen}>
+          <button data-testid="series-link-row-on-open" type="button" className={styles.rowOpen} onClick={onOpen}>
             <p className={styles.rowTitle}>{title}</p>
             <p className={styles.rowMeta}>
               <CalendarDays className={styles.rowMetaIcon} aria-hidden />
@@ -150,7 +150,7 @@ export const SeriesLinkPanel = memo(function SeriesLinkPanel({
   const seriesId = candidate.normalizedEvent.seriesId;
 
   return (
-    <section className={styles.panel}>
+    <section data-testid="series-link-panel" className={styles.panel}>
       <h3 className={styles.heading}>{seriesSiblings.length > 0 ? "Linked dates" : "Series"}</h3>
       <div className={styles.meta}>
         {seriesName ? <p>{seriesName}</p> : null}

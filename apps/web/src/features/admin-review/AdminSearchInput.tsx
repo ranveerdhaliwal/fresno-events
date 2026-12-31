@@ -27,7 +27,7 @@ export function AdminSearchInput({
   }, [value, debounceMs, onDebouncedChange]);
 
   return (
-    <div className={styles.searchRow}>
+    <div data-testid="admin-search-input" className={styles.searchRow}>
       <Search className={styles.searchIcon} size={16} aria-hidden />
       <TextInput
         type="search"

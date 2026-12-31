@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { SecHead } from "@/components/SecHead";
 import { SelectableEventRow } from "@/components/SelectableEventRow";
@@ -41,36 +41,28 @@ export interface DayScheduleProps {
 }
 
 export function DaySchedule({ isoDate, onNavigateEvent }: DayScheduleProps) {
-  const { data, isLoading } = useDayEvents(isoDate);
+  const { data, isLoading, isError, refetch } = useDayEvents(isoDate);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const now = new Date();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const handleSelect = useBrowseEventSelect({
     onSelectInSplit: setSelectedId,
     onOpenEvent: onNavigateEvent
   });
 
-  const rows = useMemo(() => {
-    if (!data) return [];
-    return data.items.map((item) => toEventRowViewModel(item, now));
+  const { rows, byPeriod } = useMemo(() => {
+    const rows = (data?.items ?? []).map((item) => toEventRowViewModel(item, now));
+    const byPeriod = new Map<Exclude<DayPeriod, "live">, typeof rows>();
+    for (const period of PERIODS) byPeriod.set(period.id, []);
+    data?.items.forEach(({ event }, index) => {
+      const row = rows[index];
+      if (row) byPeriod.get(schedulePeriod(event.startTs, event.endTs, now))?.push(row);
+    });
+    return { rows, byPeriod };
   }, [data, now]);
-
-  const byPeriod = useMemo(() => {
-    const map = new Map<Exclude<DayPeriod, "live">, typeof rows>();
-    for (const period of PERIODS) {
-      map.set(period.id, []);
-    }
-    if (!data) return map;
-    for (const item of data.items) {
-      const period = schedulePeriod(item.event.startTs, item.event.endTs, now);
-      const row = rows.find((r) => r.id === item.event.id);
-      if (row) {
-        const list = map.get(period) ?? [];
-        list.push(row);
-        map.set(period, list);
-      }
-    }
-    return map;
-  }, [data, rows, now]);
 
   const selected = rows.find((r) => r.id === selectedId) ?? rows[0] ?? null;
 
@@ -78,9 +70,18 @@ export function DaySchedule({ isoDate, onNavigateEvent }: DayScheduleProps) {
     return <DayScheduleSkeleton />;
   }
 
+  const notice = isError ? (
+    <div className={styles.notice} role="alert" data-testid="day-schedule-error">
+      {data ? "Could not refresh the schedule. Showing previous results." : "Could not load the schedule."}
+      <button type="button" data-testid="retry-schedule" onClick={() => void refetch()}>Retry</button>
+    </div>
+  ) : null;
+  if (isError && !data) return notice;
+
   return (
     <div className={patternStyles.browseSplit} data-testid="day-schedule">
       <div className={styles.listCol}>
+        {notice}
         {PERIODS.map((period) => {
           const events = byPeriod.get(period.id) ?? [];
           return (

@@ -18,7 +18,7 @@ export function PlaceholderImage({
 }: PlaceholderImageProps) {
   if (imageUrl) {
     return (
-      <div
+      <div data-testid="placeholder-image"
         className={cn(styles.root, styles.photo, imageFit === "contain" && styles.contain, className)}
         style={
           imageFit === "contain" && imagePadding !== undefined
