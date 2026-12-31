@@ -57,7 +57,7 @@ export function DayStripTiles({ tiles, selectedIso, onSelectDate, tileWidth }: D
         }
 
         return (
-          <div key={tile.isoDate} className={className} style={style}>
+          <div data-testid="day-strip-tile" key={tile.isoDate} className={className} style={style}>
             <TileContent tile={tile} />
           </div>
         );

@@ -10,7 +10,7 @@ export function Button(props: ButtonProps) {
     const { variant = defaultButtonVariant(kind), size = "md", className, children, to, ...linkProps } = props;
 
     return (
-      <Link to={to} className={buttonClasses(variant, size, className)} {...linkProps}>
+      <Link data-testid="button" to={to} className={buttonClasses(variant, size, className)} {...linkProps}>
         {children}
       </Link>
     );
