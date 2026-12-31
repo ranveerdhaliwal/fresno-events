@@ -35,7 +35,7 @@ export function SecHead({
         <Text variant="eyebrow" tone="inherit" as="h2" className={styles.title}>
           {groupSelectAll ? (
             <label className={styles.groupSelectAll} aria-label={`Select all ${title}`}>
-              <input
+              <input data-testid="sec-head-input"
                 type="checkbox"
                 checked={groupSelectAll.checked}
                 onChange={groupSelectAll.onChange}

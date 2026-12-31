@@ -142,7 +142,7 @@ export function EventRow({
 
   if (!onSelect) {
     return (
-      <div className={styles.rowWrap}>
+      <div data-testid="event-row" className={styles.rowWrap}>
         <Link
           to="/event/$slug"
           params={{ slug: slug ?? event.slug }}
@@ -156,7 +156,7 @@ export function EventRow({
   }
 
   return (
-    <div className={styles.rowWrap}>
+    <div data-testid="event-row" className={styles.rowWrap}>
       <button type="button" className={className} onClick={onSelect} data-testid={`event-row-${event.slug}`}>
         {content}
       </button>

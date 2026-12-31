@@ -56,7 +56,7 @@ export const CandidateList = memo(function CandidateList({
 
   if (items.length === 0) {
     return (
-      <div className={styles.empty}>
+      <div data-testid="candidate-list" className={styles.empty}>
         {searchMode ? (
           <>
             No candidates match <strong>{searchQuery.trim()}</strong>.
@@ -73,7 +73,7 @@ export const CandidateList = memo(function CandidateList({
   const allSelected = isPageFullySelected(selectedIds, items.map((item) => item.id));
 
   return (
-    <div className={styles.list} data-admin-list>
+    <div data-testid="candidate-list" className={styles.list} data-admin-list>
       <div className={styles.toolbar}>
         <label className={styles.selectAll}>
           <input

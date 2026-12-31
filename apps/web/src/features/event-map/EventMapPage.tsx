@@ -75,14 +75,14 @@ export function EventMapPage() {
         {query.data ? (
           <div className={styles.body}>
             <div className={styles.filterChips}>
-              <select aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)}>
+              <select data-testid="event-map-page-area" aria-label="Area" value={area} onChange={(e) => setArea(e.target.value)}>
                 <option value="">All areas</option>
                 {areas.map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
               <label className={styles.meta}>
-                <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} /> Free
+                <input data-testid="event-map-page-input" type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} /> Free
               </label>
             </div>
             <EventMapFilters

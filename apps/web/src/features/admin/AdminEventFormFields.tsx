@@ -102,7 +102,7 @@ export function AdminEventFormFields({
         </FormField>
       ) : null}
 
-      <div className={styles.detailFormGrid}>
+      <div data-testid="admin-event-form-fields" className={styles.detailFormGrid}>
         <FormField label="Title" fullWidth highlightChanged={changed("title")}>
           <TextInput
             value={draft.title}

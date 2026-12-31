@@ -64,7 +64,7 @@ export function AdminLocationPicker({
   };
 
   return (
-    <div className={styles.root}>
+    <div data-testid="admin-location-picker" className={styles.root}>
       <div className={styles.toolbar}>
         <Button
           variant="secondary"

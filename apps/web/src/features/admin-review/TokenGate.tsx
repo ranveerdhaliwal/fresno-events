@@ -16,7 +16,7 @@ export function TokenGate({ authError, onAuthenticate }: TokenGateProps) {
   const displayError = submitError ?? authError;
 
   return (
-    <div className={styles.gate}>
+    <div data-testid="token-gate" className={styles.gate}>
       <div className={styles.head}>
         <div className={styles.iconWrap}>
           <KeyRound size={16} aria-hidden />

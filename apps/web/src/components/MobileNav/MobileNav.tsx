@@ -52,7 +52,7 @@ export function MobileNav({ variant = "home", title }: MobileNavProps) {
       <header className={styles.nav} data-testid="mobile-nav">
         {variant === "home" ? (
           <>
-            <button
+            <button data-testid="mobile-nav-open-menu"
               type="button"
               className={styles.iconBtn}
               aria-label="Open menu"
@@ -101,7 +101,7 @@ export function MobileNav({ variant = "home", title }: MobileNavProps) {
           aria-hidden={!menuOpen}
           {...(!menuOpen ? { inert: true } : {})}
         >
-          <button
+          <button data-testid="mobile-nav-close-menu"
             type="button"
             className={styles.menuBackdrop}
             aria-label="Close menu"
@@ -109,7 +109,7 @@ export function MobileNav({ variant = "home", title }: MobileNavProps) {
             onClick={closeMenu}
           />
           <nav id={menuId} className={styles.menuPanel} aria-label="Site">
-            <button
+            <button data-testid="mobile-nav-close-navigation"
               type="button"
               className={styles.menuClose}
               aria-label="Close navigation"

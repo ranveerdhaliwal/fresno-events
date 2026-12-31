@@ -167,7 +167,7 @@ export function ReviewWorkspace({
   });
 
   return (
-    <div className={styles.workspace}>
+    <div data-testid="review-workspace" className={styles.workspace}>
       <header className={styles.header}>
         <div>
           <Text variant="eyebrow">Admin</Text>

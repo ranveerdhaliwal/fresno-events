@@ -28,7 +28,7 @@ export function SeriesPage() {
 
   return (
     <PageChrome mobileNav={{ variant: "day", title: "SERIES" }}>
-      <div className={styles.wrap}>
+      <div data-testid="series-page" className={styles.wrap}>
         <Text variant="header1" tone="onPage" stroke="onDark" as="h1">
           {title}
         </Text>

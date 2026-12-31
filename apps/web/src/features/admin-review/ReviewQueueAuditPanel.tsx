@@ -44,7 +44,7 @@ function formatAuditForClipboard(audit: ReviewQueueAuditResponse): string {
 
 function IssueRow({ issue }: { issue: ReviewQueueAuditIssue }) {
   return (
-    <li className={styles.issue} data-severity={issue.severity}>
+    <li data-testid="issue-row" className={styles.issue} data-severity={issue.severity}>
       <div className={styles.issueHeader}>
         <span className={styles.issueCode}>{issue.code}</span>
         <span className={styles.issueId}>{issue.candidateId}</span>
@@ -84,7 +84,7 @@ export function ReviewQueueAuditPanel({
   }
 
   return (
-    <section className={styles.panel} aria-live="polite">
+    <section data-testid="review-queue-audit-panel" className={styles.panel} aria-live="polite">
       <div className={styles.panelHeader}>
         <div className={styles.panelTitleRow}>
           {isLoading ? (

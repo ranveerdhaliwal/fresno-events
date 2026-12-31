@@ -10,7 +10,7 @@ export function Button(props: ButtonProps) {
     const { variant = defaultButtonVariant(kind), size = "md", className, children, to, ...linkProps } = props;
 
     return (
-      <Link to={to} className={buttonClasses(variant, size, className)} {...linkProps}>
+      <Link data-testid="button" to={to} className={buttonClasses(variant, size, className)} {...linkProps}>
         {children}
       </Link>
     );
@@ -20,7 +20,7 @@ export function Button(props: ButtonProps) {
     const { variant = defaultButtonVariant(kind), size = "md", className, children, href, ...linkProps } = props;
 
     return (
-      <a href={href} className={buttonClasses(variant, size, className)} {...linkProps}>
+      <a data-testid="button" href={href} className={buttonClasses(variant, size, className)} {...linkProps}>
         {children}
       </a>
     );
@@ -38,7 +38,7 @@ export function Button(props: ButtonProps) {
   const buttonType = (type ?? "button") as HtmlButtonType;
 
   return (
-    <button type={buttonType} className={buttonClasses(variant, size, className)} {...rest}>
+    <button data-testid="button" type={buttonType} className={buttonClasses(variant, size, className)} {...rest}>
       {children}
     </button>
   );

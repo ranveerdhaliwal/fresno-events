@@ -162,7 +162,7 @@ export function CandidateDetail({
   };
 
   return (
-    <div className={styles.detailForm}>
+    <div data-testid="candidate-detail" className={styles.detailForm}>
       <header className={styles.detailHeader}>
         <div>
           <div className={styles.detailMeta}>

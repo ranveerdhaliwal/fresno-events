@@ -53,7 +53,7 @@ function SectionBlock({
   const rows = bucket.preview.map((item) => toEventRowViewModel(item));
 
   return (
-    <section className={styles.sectionBlock}>
+    <section data-testid="section-block" className={styles.sectionBlock}>
       <WeekBlockHeader label={label} {...(dateLabel !== undefined ? { dateLabel } : {})} />
       {rows.length === 0 ? (
         <EmptyState>No events scheduled</EmptyState>
@@ -187,7 +187,7 @@ export function UpcomingEvents() {
       ) : !data || !weekBucket || !weekendBucket ? (
         <div className={styles.loading} role="alert">
           Events couldn’t load.{" "}
-          <button type="button" onClick={() => void refetch()}>
+          <button data-testid="upcoming-events-retry" type="button" onClick={() => void refetch()}>
             Retry
           </button>
         </div>

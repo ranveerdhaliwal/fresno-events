@@ -48,7 +48,7 @@ export interface PublishedEventsWorkspaceProps {
 
 function EmptyPublishedDetail() {
   return (
-    <div className={styles.detailPanePlaceholder}>
+    <div data-testid="empty-published-detail" className={styles.detailPanePlaceholder}>
       <p>Select a published event from the list to edit it on the live site.</p>
     </div>
   );
@@ -168,7 +168,7 @@ export function PublishedEventsWorkspace({
   }, []);
 
   return (
-    <div className={styles.workspace}>
+    <div data-testid="published-events-workspace" className={styles.workspace}>
       <header className={styles.header}>
         <div>
           <Text variant="eyebrow">Admin</Text>

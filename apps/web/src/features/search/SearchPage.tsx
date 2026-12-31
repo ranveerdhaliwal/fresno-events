@@ -96,13 +96,13 @@ export function SearchPage() {
 
   return (
     <PageChrome mobileNav={{ variant: "day", title: "SEARCH" }}>
-      <main className={styles.page}>
+      <main data-testid="search-page" className={styles.page}>
         <SectionTitle script="search" size="lg" scriptJoin="tight" className={styles.title ?? ""}>
           EVENTS
         </SectionTitle>
         <WeekendLink/>
         <form onSubmit={handleSubmit}>
-          <input
+          <input data-testid="search-page-search-query"
             className={styles.input}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}

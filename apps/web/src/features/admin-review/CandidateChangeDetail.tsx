@@ -130,7 +130,7 @@ export function CandidateChangeDetail({
   const handleApprove = useCallback(() => approveMutation.mutate(), [approveMutation]);
 
   return (
-    <div className={styles.detailForm}>
+    <div data-testid="candidate-change-detail" className={styles.detailForm}>
       <header className={styles.detailHeader}>
         <div>
           <div className={styles.detailMeta}>
@@ -268,7 +268,7 @@ export function CandidateChangeDetail({
 
 function ContentDiffPanel({ diff }: { diff: ContentDiffSummary }) {
   return (
-    <div className={styles.diffPanel}>
+    <div data-testid="content-diff-panel" className={styles.diffPanel}>
       <div className={styles.diffPanelHeader}>
         Changes from published ({diff.changedFields.length})
       </div>

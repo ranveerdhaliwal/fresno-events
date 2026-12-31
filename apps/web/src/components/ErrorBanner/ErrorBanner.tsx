@@ -7,7 +7,7 @@ export function ErrorBanner({ error }: { error: unknown }) {
   const { message, status } = formatErrorBannerContent(error);
 
   return (
-    <div className={styles.banner}>
+    <div data-testid="error-banner" className={styles.banner}>
       <div className={styles.head}>
         <ShieldAlert size={16} aria-hidden />
         <span className={styles.title}>Request failed</span>

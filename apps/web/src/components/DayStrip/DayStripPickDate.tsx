@@ -16,7 +16,7 @@ export function DayStripPickDate() {
       aria-label="Pick a date"
     >
       <Plus className={styles.sdIcon} size={22} />
-      <span className={styles.sdLabel}>PICK A DATE</span>
+      <span data-testid="day-strip-pick-date" className={styles.sdLabel}>PICK A DATE</span>
     </Link>
   );
 }

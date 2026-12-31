@@ -17,13 +17,13 @@ export function AdminPricingOptions({
   highlightChanged = false
 }: AdminPricingOptionsProps) {
   return (
-    <div
+    <div data-testid="admin-pricing-options"
       className={cn(styles.root, highlightChanged && styles.rootChanged)}
       role="group"
       aria-label="Pricing options"
     >
       <label className={styles.option}>
-        <input
+        <input data-testid="admin-pricing-options-input"
           type="checkbox"
           checked={draft.isFree}
           onChange={(event) => onChange(applyAdminIsFreeChange(draft, event.target.checked))}

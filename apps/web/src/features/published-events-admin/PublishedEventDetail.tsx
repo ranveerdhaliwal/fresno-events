@@ -85,7 +85,7 @@ export function PublishedEventDetail({ token, detail, onSaved }: PublishedEventD
   }, []);
 
   return (
-    <div className={styles.detailForm}>
+    <div data-testid="published-event-detail" className={styles.detailForm}>
       <header className={styles.detailHeader}>
         <div>
           <div className={styles.detailMeta}>

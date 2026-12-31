@@ -112,37 +112,29 @@ export async function getEventSections(
     return createMockSectionsResult(signal);
   }
 
-  try {
-    if (isPreview()) {
-      const now = new Date();
-      const week = resolvePacificDateWindow("thisWeek", now);
-      const weekend = resolvePacificDateWindow("thisWeekend", now);
-      const from = new Date(Math.min(+week.from, +weekend.from));
-      const { items } = await listWeekEvents({ from, until: week.until, ...(signal ? { signal } : {}) });
-      return {
-        source: "api",
-        generatedAt: now.toISOString(),
-        today: buildSection(items, "today", now),
-        week: buildSection(items, "thisWeek", now),
-        weekend: buildSection(items, "thisWeekend", now)
-      };
-    }
-    const response = await fetch(publicApiUrl("/events/sections", apiUrl), createRequestInit(signal));
-    if (!response.ok) {
-      throw new Error(`Sections API responded with ${response.status}`);
-    }
-    const payload = (await response.json()) as ApiResponse<EventSectionsResponse>;
-    if (!payload.ok) {
-      throw new Error(payload.error.message);
-    }
-    return { ...payload.data, source: "api" };
-  } catch (error) {
-    if (isPreview()) throw error;
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw error;
-    }
-    return createMockSectionsResult(signal);
+  if (isPreview()) {
+    const now = new Date();
+    const week = resolvePacificDateWindow("thisWeek", now);
+    const weekend = resolvePacificDateWindow("thisWeekend", now);
+    const from = new Date(Math.min(+week.from, +weekend.from));
+    const { items } = await listWeekEvents({ from, until: week.until, ...(signal ? { signal } : {}) });
+    return {
+      source: "api",
+      generatedAt: now.toISOString(),
+      today: buildSection(items, "today", now),
+      week: buildSection(items, "thisWeek", now),
+      weekend: buildSection(items, "thisWeekend", now)
+    };
   }
+  const response = await fetch(publicApiUrl("/events/sections", apiUrl), createRequestInit(signal));
+  if (!response.ok) {
+    throw new Error(`Sections API responded with ${response.status}`);
+  }
+  const payload = (await response.json()) as ApiResponse<EventSectionsResponse>;
+  if (!payload.ok) {
+    throw new Error(payload.error.message);
+  }
+  return { ...payload.data, source: "api" };
 }
 
 export async function getCalendarMonth(
@@ -376,34 +368,14 @@ async function createMockHomepageResult(signal?: AbortSignal): Promise<HomepageC
 }
 
 async function createMockSectionsResult(signal?: AbortSignal) {
-  const list = await listWeekThroughSunday(signal);
-  const bucket = {
-    preview: list.items.slice(0, 8),
-    total: list.items.length,
-    hidden: Math.max(0, list.items.length - 8),
-    fromIso: resolvePacificDateWindow("today").fromIso,
-    untilIso: resolvePacificDateWindow("today").untilIso
-  };
-  const weekBucket = {
-    preview: list.items.slice(0, 10),
-    total: list.items.length,
-    hidden: Math.max(0, list.items.length - 10),
-    fromIso: resolvePacificDateWindow("thisWeek").fromIso,
-    untilIso: resolvePacificDateWindow("thisWeek").untilIso
-  };
-  const weekendBucket = {
-    preview: list.items.slice(2, 10),
-    total: Math.max(0, list.items.length - 2),
-    hidden: 0,
-    fromIso: resolvePacificDateWindow("thisWeekend").fromIso,
-    untilIso: resolvePacificDateWindow("thisWeekend").untilIso
-  };
-
+  signal?.throwIfAborted();
+  const now = new Date();
+  const items = getMockEventList();
   return {
-    today: bucket,
-    week: weekBucket,
-    weekend: weekendBucket,
-    generatedAt: new Date().toISOString(),
+    today: buildSection(items, "today", now),
+    week: buildSection(items, "thisWeek", now),
+    weekend: buildSection(items, "thisWeekend", now),
+    generatedAt: now.toISOString(),
     source: "mock" as const
   };
 }

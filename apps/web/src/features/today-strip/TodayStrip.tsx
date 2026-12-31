@@ -56,7 +56,7 @@ export function TodayStrip() {
           <Skeleton height={94} width="100%" />
         </div>
       ) : (
-        <button className={styles.sub} onClick={() => void refetch()}>
+        <button data-testid="today-strip-retry-loading-dates" className={styles.sub} onClick={() => void refetch()}>
           Retry loading dates
         </button>
       )}

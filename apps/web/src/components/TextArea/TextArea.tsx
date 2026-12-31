@@ -12,7 +12,7 @@ export function TextArea({ className, rows, variant = "default", ...props }: Tex
   const resolvedRows = rows ?? (variant === "description" ? 14 : 4);
 
   return (
-    <textarea
+    <textarea data-testid="text-area"
       rows={resolvedRows}
       className={cn(
         controlStyles.control,

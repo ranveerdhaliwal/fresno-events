@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import styles from "./Discovery.module.css";
 export function WeekendLink() {
   return (
-    <nav className={styles.links} aria-label="Explore events">
+    <nav data-testid="weekend-link" className={styles.links} aria-label="Explore events">
       <Link to="/free">Free events</Link>
       {!guideWindow("lights").archive && <Link to="/guide/lights">Holiday lights</Link>}
       <Link to="/saved">Saved</Link>
