@@ -35,8 +35,8 @@ export function DayPage() {
   const [viewDate, setViewDate] = useState(routeDate);
   const skipRouteSyncRef = useRef(false);
 
-  const { data: rangeData } = useForwardDayEvents();
-  const { data: dayData } = useDayEvents(viewDate);
+  const { data: rangeData, isError: rangeError, refetch: retryRange } = useForwardDayEvents();
+  const { data: dayData, isError: dayError } = useDayEvents(viewDate);
 
   useEffect(() => {
     if (skipRouteSyncRef.current) {
@@ -75,7 +75,7 @@ export function DayPage() {
   }, [rangeData]);
 
   const popular = useMemo(() => toPopularViewModels(dayData?.items ?? [], 5), [dayData]);
-  const eventCount = dayData?.items.length ?? 0;
+  const eventCount = dayError && !dayData?.items.length ? undefined : dayData?.items.length;
 
   useSeoHead(useMemo(() => buildDaySeo(viewDate, eventCount), [viewDate, eventCount]));
 
@@ -95,21 +95,30 @@ export function DayPage() {
               <Text variant="body2" tone="label" as="span">
                 📅 {formatEventDate(new Date(`${viewDate}T12:00:00-07:00`))}
               </Text>
-              <Text variant="body2" tone="label" as="span">
-                📆 {eventCount} events
-              </Text>
+              {eventCount !== undefined && (
+                <Text variant="body2" tone="label" as="span" data-testid="day-event-count">
+                  📆 {eventCount} {eventCount === 1 ? "event" : "events"}
+                </Text>
+              )}
             </div>
           </div>
         </header>
 
-        <ForwardDayStrip
-          selectedIso={viewDate}
-          onSelectDate={handleViewDateChange}
-          eventCounts={eventCounts}
-        />
+        {rangeError && (
+          <button type="button" data-testid="day-page-retry-counts" onClick={() => void retryRange()}>
+            Retry loading dates
+          </button>
+        )}
+        {rangeData && (
+          <ForwardDayStrip
+            selectedIso={viewDate}
+            onSelectDate={handleViewDateChange}
+            eventCounts={eventCounts}
+          />
+        )}
 
         <div className={styles.popularRow}>
-          <PopularList title="TOP EVENTS THIS DAY" events={popular} count={popular.length} />
+          {popular.length > 0 && <PopularList title="TOP EVENTS THIS DAY" events={popular} count={popular.length} />}
           <AdSlot variant="banner-stacked" />
         </div>
 

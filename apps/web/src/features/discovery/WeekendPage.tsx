@@ -181,13 +181,15 @@ export function WeekendSchedule({ filters }: { filters: Options }) {
         </div>
       </div>
       {message && <output>{message}</output>}
+      {query.isError && (
+        <p role="alert" data-testid="weekend-schedule-error">
+          {visible.length ? "Could not refresh the weekend. Showing previous results." : "Schedule unavailable."}{" "}
+          <button data-testid="weekend-schedule-retry" type="button" onClick={() => void query.refetch()}>Retry</button>
+        </p>
+      )}
       {query.isLoading ? (
         <p>Loading events…</p>
-      ) : query.error ? (
-        <p>
-          Schedule unavailable. <button data-testid="weekend-schedule-retry" onClick={() => query.refetch()}>Retry</button>
-        </p>
-      ) : (
+      ) : query.isError && !visible.length ? null : (
         <>
           <div className={ui.days} role="group" aria-label="Days">
             <FilterChip active={!filters.day} onClick={() => change({ day: null })}>
@@ -236,7 +238,7 @@ export function WeekendSchedule({ filters }: { filters: Options }) {
               {filters.view ? "List" : "Map"}
             </FilterChip>
             {canReset && (
-              <button data-testid="weekend-schedule-change"
+              <button data-testid="weekend-schedule-reset"
                 className={ui.reset}
                 onClick={() =>
                   change({ day: null, area: null, category: null, free: false, picks: false, view: null })

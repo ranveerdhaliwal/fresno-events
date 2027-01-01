@@ -18,6 +18,23 @@ import {
 import { getMockEventBySlug, getMockEventList } from "@/services/events.mock";
 import type { EventDetailResult, EventListResult, HomepageCurationResult } from "@/services/events.types";
 
+// Validate each page before filtering, merging or publishing it to the query cache.
+// An invalid preview timestamp must not silently disappear into an empty day.
+function validScheduleRow(item: EventListItem): boolean {
+  const event = item?.event;
+  return typeof event?.id === "string" && event.id.length > 0 &&
+    typeof event.startTs === "string" && Number.isFinite(Date.parse(event.startTs)) &&
+    (event.endTs == null || (typeof event.endTs === "string" && Number.isFinite(Date.parse(event.endTs)))) &&
+    typeof item.venue?.name === "string";
+}
+
+function checkedPage(data: EventListResponse): EventListResponse {
+  if (!Array.isArray(data?.items) || !data.items.every(validScheduleRow)) {
+    throw new Error("Invalid event list response");
+  }
+  return data;
+}
+
 export async function listDayEvents(isoDate: string, signal?: AbortSignal): Promise<EventListResult> {
   const from = pacificStartOfDay(isoDate);
   const until = new Date(pacificEndOfDay(isoDate).getTime() + 1);
@@ -134,6 +151,19 @@ export async function getEventSections(
   if (!payload.ok) {
     throw new Error(payload.error.message);
   }
+  // Do not cache a malformed response as a successful (possibly empty) schedule.
+  for (const bucket of [payload.data?.today, payload.data?.week, payload.data?.weekend]) {
+    if (
+      !Array.isArray(bucket?.preview) ||
+      !Number.isInteger(bucket.total) ||
+      !Number.isInteger(bucket.hidden) ||
+      !Number.isFinite(Date.parse(bucket.fromIso)) ||
+      !Number.isFinite(Date.parse(bucket.untilIso)) ||
+      !bucket.preview.every(validScheduleRow)
+    ) {
+      throw new Error("Invalid event section response");
+    }
+  }
   return { ...payload.data, source: "api" };
 }
 
@@ -234,32 +264,22 @@ export async function getHomepageCuration(signal?: AbortSignal): Promise<Homepag
     return createMockHomepageResult(signal);
   }
 
-  try {
-    const response = await fetch(publicApiUrl("/events/homepage", apiUrl), createRequestInit(signal));
+  const response = await fetch(publicApiUrl("/events/homepage", apiUrl), createRequestInit(signal));
 
-    if (!response.ok) {
-      throw new Error(`Homepage API responded with ${response.status}`);
-    }
-
-    const payload = (await response.json()) as ApiResponse<HomepageCurationResponse>;
-
-    if (!payload.ok) {
-      throw new Error(payload.error.message);
-    }
-
-    return {
-      ...payload.data,
-      source: "api"
-    };
-  } catch (error) {
-    if (isPreview()) throw error;
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw error;
-    }
-
-    console.warn("Falling back to mock homepage curation because the Events API is unavailable.", error);
-    return createMockHomepageResult(signal);
+  if (!response.ok) {
+    throw new Error(`Homepage API responded with ${response.status}`);
   }
+
+  const payload = (await response.json()) as ApiResponse<HomepageCurationResponse>;
+
+  if (!payload.ok) {
+    throw new Error(payload.error.message);
+  }
+
+  return {
+    ...payload.data,
+    source: "api"
+  };
 }
 
 async function listEvents(options: {
@@ -303,7 +323,7 @@ async function listEvents(options: {
       if (!response.ok) throw new Error("Preview API responded with " + response.status);
       const payload = (await response.json()) as ApiResponse<EventListResponse>;
       if (!payload.ok) throw new Error(payload.error.message);
-      return payload.data;
+      return checkedPage(payload.data);
     });
     return {
       ...result,
@@ -321,8 +341,8 @@ async function listEvents(options: {
     if (!response.ok) throw new Error("Events API responded with " + response.status);
     const payload = (await response.json()) as ApiResponse<EventListResponse>;
     if (!payload.ok) throw new Error(payload.error.message);
-    const { nextCursor, generatedAt } = payload.data;
-    for (const item of payload.data.items) items.set(item.event.id, item);
+    const { items: rows, nextCursor, generatedAt } = checkedPage(payload.data);
+    for (const item of rows) items.set(item.event.id, item);
     if (!nextCursor) return { items: [...items.values()], nextCursor: null, source: "api", generatedAt };
     const offset = Number(nextCursor);
     if (!Number.isSafeInteger(offset) || offset <= previous) throw new Error("Invalid event page cursor");

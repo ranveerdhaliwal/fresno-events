@@ -1,3 +1,4 @@
+import { daysUntil } from "./event-time";
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
@@ -34,4 +35,10 @@ describe("event-time", () => {
       "upcoming"
     );
   });
+});
+
+it("counts Pacific calendar days without changing the supplied clock", () => {
+  const now = new Date("2027-01-01T07:55:00.000Z");
+  expect(daysUntil("2027-01-01T08:05:00.000Z", now)).toBe(1);
+  expect(now.toISOString()).toBe("2027-01-01T07:55:00.000Z");
 });

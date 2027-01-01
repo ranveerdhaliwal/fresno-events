@@ -75,7 +75,7 @@ function SectionBlock({
 }
 
 export function UpcomingEvents() {
-  const { data, isLoading, refetch } = useEventSections();
+  const { data, isLoading, isError, refetch } = useEventSections();
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const search = homeSearch(useSearch({ strict: false }));
@@ -164,6 +164,16 @@ export function UpcomingEvents() {
     return hidden > 0;
   }, [data, showToday, showWeek, showWeekend, weekBucket, weekendBucket]);
 
+  const hasRows = visibleRows.length > 0;
+  const notice = (
+    <div className={styles.loading} role="alert" data-testid="upcoming-events-error">
+      {hasRows ? "Could not refresh events. Showing previous results." : "Events couldn’t load."}{" "}
+      <button data-testid="upcoming-events-retry" type="button" onClick={() => void refetch()}>
+        Retry
+      </button>
+    </div>
+  );
+
   return (
     <div className={styles.wrap} data-testid="upcoming-events">
       <div className={styles.toolbar}>
@@ -184,16 +194,12 @@ export function UpcomingEvents() {
         <WeekendSchedule filters={search} />
       ) : isLoading ? (
         <UpcomingEventsSkeleton />
-      ) : !data || !weekBucket || !weekendBucket ? (
-        <div className={styles.loading} role="alert">
-          Events couldn’t load.{" "}
-          <button data-testid="upcoming-events-retry" type="button" onClick={() => void refetch()}>
-            Retry
-          </button>
-        </div>
+      ) : !data || !weekBucket || !weekendBucket || (isError && !hasRows) ? (
+        notice
       ) : (
         <div className={patternStyles.browseSplit}>
           <div className={styles.listCol}>
+            {isError && notice}
             {showToday ? (
               <section className={styles.sectionBlock}>
                 <WeekBlockHeader
