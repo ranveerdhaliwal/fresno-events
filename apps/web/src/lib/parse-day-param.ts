@@ -5,7 +5,7 @@ import { toIsoDateLocal } from "@/lib/event-time";
 /** Normalizes /day/2026-05-22 or short /day/22 to ISO date in Pacific. */
 export function parseDayParam(date: string, anchor = new Date()): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return date;
+    return addDaysToIsoDate(date, 0) === date ? date : toIsoDateLocal(anchor);
   }
 
   if (/^\d{1,2}$/.test(date)) {
@@ -17,7 +17,8 @@ export function parseDayParam(date: string, anchor = new Date()): string {
     const year = parts.find((p) => p.type === "year")?.value ?? "2026";
     const month = parts.find((p) => p.type === "month")?.value ?? "01";
     const day = date.padStart(2, "0");
-    return `${year}-${month}-${day}`;
+    const iso = `${year}-${month}-${day}`;
+    return addDaysToIsoDate(iso, 0) === iso ? iso : toIsoDateLocal(anchor);
   }
 
   return toIsoDateLocal(anchor);

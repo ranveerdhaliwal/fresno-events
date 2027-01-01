@@ -20,7 +20,7 @@ export function FilterChip({
   type = "button"
 }: FilterChipProps) {
   return (
-    <button
+    <button data-testid="filter-chip"
       type={type}
       aria-pressed={active}
       className={cn(styles.chip, active && styles.chipActive, className)}

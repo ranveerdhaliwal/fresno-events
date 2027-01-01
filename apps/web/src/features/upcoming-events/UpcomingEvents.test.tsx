@@ -8,7 +8,7 @@ import { screen } from "@/tests/render";
 
 import { UpcomingEvents } from "./UpcomingEvents";
 
-const { navigate, request } = vi.hoisted(() => ({ navigate: vi.fn(), request: { loading: false } }));
+const { navigate, request } = vi.hoisted(() => ({ navigate: vi.fn(), request: { loading: false, failed: false } }));
 const sample = getMockEventList()[0]!;
 
 vi.mock("./useEventSections", () => ({
@@ -16,6 +16,8 @@ vi.mock("./useEventSections", () => ({
     request.loading
       ? { isLoading: true }
       : {
+          isError: request.failed,
+          refetch: vi.fn(),
           data: {
             today: {
               preview: [sample],
@@ -74,4 +76,16 @@ describe("UpcomingEvents", () => {
     const month = formatMonthLong(new Date());
     expect(screen.getAllByRole("link", { name: `View all events in ${month} →` })).toHaveLength(1);
   });
+});
+
+it("keeps the existing schedule and offers recovery when refreshing fails", async () => {
+  request.failed = true;
+  try {
+    await renderWithSiteRouter(<UpcomingEvents />);
+    expect(screen.getByTestId("event-card-" + sample.event.slug)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/refresh/i);
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+  } finally {
+    request.failed = false;
+  }
 });

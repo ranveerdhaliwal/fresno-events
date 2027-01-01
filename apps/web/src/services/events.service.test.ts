@@ -1,5 +1,6 @@
+import { pacificEndOfDay, pacificStartOfDay } from "@fresno-events/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getCalendarMonth, listWeekEvents, listDayEvents, listSeriesEvents } from "./events.service";
+import { getEventSections, getCalendarMonth, listWeekEvents, listDayEvents, listSeriesEvents } from "./events.service";
 
 describe("Pacific day event windows", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
@@ -83,7 +84,7 @@ describe("general event pages",()=>{
  afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs()});
  it("reaches all 121 starts including 21 Friday, 22 Saturday and 12 Sunday",async()=>{
    vi.stubEnv("VITE_API_URL","https://api.example.test");
-   const starts=[16,16,17,17,21,22,12].flatMap((count,d)=>Array.from({length:count},(_,i)=>({event:{id:d+"-"+i,startTs:"2026-12-"+(14+d)+"T19:00:00Z"}})));
+   const starts=[16,16,17,17,21,22,12].flatMap((count,d)=>Array.from({length:count},(_,i)=>({venue:{name:"Hall"},event:{id:d+"-"+i,startTs:"2026-12-"+(14+d)+"T19:00:00Z"}})));
    vi.stubGlobal("fetch",vi.fn(async(url:URL)=>{
      const offset=Number(url.searchParams.get("cursor"));
      return Response.json({ok:true,data:{items:starts.slice(offset,offset+50),nextCursor:offset<100?String(offset+50):null}});
@@ -93,4 +94,27 @@ describe("general event pages",()=>{
    expect(items.filter(i=>i.event.startTs>="2026-12-18")).toHaveLength(55);
    expect(items.filter(i=>i.event.startTs>="2026-12-19")).toHaveLength(34);
  });
+});
+
+describe("event section availability", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  it("preserves a live outage without requesting fallback data", async () => {
+    vi.stubEnv("VITE_API_URL", "https://api.example.test");
+    const fetcher = vi.fn(async () => new Response("Offline", { status: 503 }));
+    vi.stubGlobal("fetch", fetcher);
+    await expect(getEventSections()).rejects.toThrow("503");
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+  it("uses each Pacific window for offline samples", async () => {
+    vi.stubEnv("VITE_API_URL", "");
+    const data = await getEventSections();
+    expect(data.source).toBe("mock");
+    for (const section of [data.today, data.week, data.weekend]) {
+      expect(section.total).toBe(section.preview.length + section.hidden);
+      for (const { event } of section.preview) {
+        expect(Date.parse(event.startTs)).toBeLessThanOrEqual(+pacificEndOfDay(section.untilIso));
+        expect(Date.parse(event.endTs ?? event.startTs)).toBeGreaterThanOrEqual(+pacificStartOfDay(section.fromIso));
+      }
+    }
+  });
 });

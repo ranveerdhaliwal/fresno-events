@@ -13,7 +13,7 @@ export function FormField({
   highlightChanged
 }: FormFieldProps) {
   return (
-    <label
+    <label data-testid="form-field"
       className={cn(
         styles.field,
         fullWidth && styles.fullWidth,

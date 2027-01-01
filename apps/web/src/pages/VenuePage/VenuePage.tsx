@@ -66,7 +66,7 @@ export function VenuePage() {
 
   return (
     <PageChrome mobileNav={{ variant: "day", title: "VENUE" }}>
-      <div className={styles.wrap}>
+      <div data-testid="venue-page" className={styles.wrap}>
         {isLoading ? (
           <div data-testid="venue-page-skeleton" aria-busy="true">
             <Skeleton height={32} width="55%" />

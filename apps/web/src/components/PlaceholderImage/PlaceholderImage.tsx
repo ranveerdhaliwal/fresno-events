@@ -19,13 +19,8 @@ export function PlaceholderImage({
   const [failed, setFailed] = useState<string>();
   if (imageUrl && failed !== imageUrl) {
     return (
-      <div
-        className={cn(
-          styles.root,
-          styles.photo,
-          imageFit === "contain" && styles.contain,
-          className,
-        )}
+      <div data-testid="placeholder-image"
+        className={cn(styles.root, styles.photo, imageFit === "contain" && styles.contain, className)}
         style={
           imageFit === "contain" && imagePadding !== undefined
             ? ({ "--logo-inset": `${imagePadding}px` } as CSSProperties)

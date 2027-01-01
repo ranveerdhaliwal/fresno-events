@@ -26,7 +26,7 @@ export function FeatureCard({ card, variant = "small" }: FeatureCardProps) {
       className={cn(styles.card, patternStyles.hoverLift, variant === "hero" && styles.hero)}
       data-testid={`feature-card-${card.slug}`}
     >
-      <div className={styles.image}>
+      <div data-testid="feature-card" className={styles.image}>
         <PlaceholderImage
           paletteKey={card.paletteKey}
           label={card.categoryLabel}

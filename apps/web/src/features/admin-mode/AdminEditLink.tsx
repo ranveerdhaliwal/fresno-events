@@ -21,6 +21,7 @@ export function AdminEditLink({ eventId, className, children }: AdminEditLinkPro
 
   return (
     <Link
+      data-testid="admin-edit-link"
       to="/admin/events/$eventId"
       params={{ eventId }}
       className={cn(

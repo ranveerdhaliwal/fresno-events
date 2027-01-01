@@ -81,7 +81,7 @@ export function weekendPicks(items: EventListItem[]) {
 
 export function Schedule({ items }: { items: EventListItem[] }) {
   return (
-    <div className={styles.list}>
+    <div data-testid="schedule" className={styles.list}>
       {items.map((item) => (
         <div key={item.event.id}>
           {item.event.status !== "scheduled" && (
@@ -166,30 +166,32 @@ export function WeekendSchedule({ filters }: { filters: Options }) {
   const canReset =
     filters.free || filters.day || filters.area || filters.category || filters.view || filters.picks;
   return (
-    <div className={ui.schedule}>
+    <div data-testid="weekend-schedule" className={ui.schedule}>
       <div className={ui.heading}>
         <strong>
           {formatPacificDateLong(friday)} – {formatPacificDateLong(days[2]!.iso)}
         </strong>
         <div className={ui.actions}>
-          <button
+          <button data-testid="weekend-schedule-change"
             onClick={() =>
               change({ friday: friday === current ? addDaysToIsoDate(current, 7) : current, day: null })
             }
           >
             {friday === current ? "Next weekend →" : "This weekend"}
           </button>
-          <button onClick={share}>Share weekend</button>
+          <button data-testid="weekend-schedule-share" onClick={share}>Share weekend</button>
         </div>
       </div>
       {message && <output>{message}</output>}
+      {query.isError && (
+        <p role="alert" data-testid="weekend-schedule-error">
+          {visible.length ? "Could not refresh the weekend. Showing previous results." : "Schedule unavailable."}{" "}
+          <button data-testid="weekend-schedule-retry" type="button" onClick={() => void query.refetch()}>Retry</button>
+        </p>
+      )}
       {query.isLoading ? (
         <p>Loading events…</p>
-      ) : query.error ? (
-        <p>
-          Schedule unavailable. <button onClick={() => query.refetch()}>Retry</button>
-        </p>
-      ) : (
+      ) : query.isError && !visible.length ? null : (
         <>
           <div className={ui.days} role="group" aria-label="Days">
             <FilterChip active={!filters.day} onClick={() => change({ day: null })}>
@@ -206,7 +208,7 @@ export function WeekendSchedule({ filters }: { filters: Options }) {
             ))}
           </div>
           <div className={ui.refine}>
-            <select
+            <select data-testid="weekend-schedule-area"
               aria-label="Area"
               value={filters.area ?? ""}
               onChange={(e) => change({ area: e.target.value })}
@@ -216,7 +218,7 @@ export function WeekendSchedule({ filters }: { filters: Options }) {
                 <option key={x}>{x}</option>
               ))}
             </select>
-            <select
+            <select data-testid="weekend-schedule-category"
               aria-label="Category"
               value={filters.category ?? ""}
               onChange={(e) => change({ category: e.target.value })}
@@ -238,7 +240,7 @@ export function WeekendSchedule({ filters }: { filters: Options }) {
               {filters.view ? "List" : "Map"}
             </FilterChip>
             {canReset && (
-              <button
+              <button data-testid="weekend-schedule-reset"
                 className={ui.reset}
                 onClick={() =>
                   change({ day: null, area: null, category: null, free: false, picks: false, view: null })

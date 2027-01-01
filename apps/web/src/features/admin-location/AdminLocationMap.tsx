@@ -71,7 +71,7 @@ export const AdminLocationMap = memo(function AdminLocationMap({
   };
 
   return (
-    <div className={styles.map}>
+    <div data-testid="admin-location-map" className={styles.map}>
       <MapContainer
         center={[center.lat, center.lng]}
         zoom={hasPin ? 16 : 13}

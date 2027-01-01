@@ -55,12 +55,15 @@
     "db:seed:local": "bash scripts/db-seed-local.sh",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm -r lint",
+    "lint": "pnpm -r lint && eslint apps packages workers",
     "test": "pnpm --filter @fresno-events/shared build && pnpm -r test",
     "format": "prettier --write ."
   },
   "devDependencies": {
+    "eslint": "9.39.2",
+    "eslint-plugin-react-hooks": "7.1.1",
     "prettier": "latest",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.71.2"
   }
 }

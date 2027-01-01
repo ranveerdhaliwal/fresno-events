@@ -27,7 +27,7 @@ export function VenueMiniMap({ lat, lng, height = 280 }: VenueMiniMapProps) {
   const icon = useMemo(() => defaultMapPinIcon(), []);
 
   return (
-    <div className={styles.map} style={{ height }}>
+    <div data-testid="venue-mini-map" className={styles.map} style={{ height }}>
       <MapContainer
         center={[lat, lng]}
         zoom={14}

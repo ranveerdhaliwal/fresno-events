@@ -152,7 +152,7 @@ export function HomepageCurationWorkspace({ token, onAuthFailure }: HomepageCura
   }
 
   return (
-    <div className={styles.workspace}>
+    <div data-testid="homepage-curation-workspace" className={styles.workspace}>
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>Homepage curation</p>
@@ -169,7 +169,7 @@ export function HomepageCurationWorkspace({ token, onAuthFailure }: HomepageCura
               placeholder="your name"
             />
           </FormField>
-          <button
+          <button data-testid="homepage-curation-workspace-save-slots"
             type="button"
             disabled={saveMutation.isPending}
             onClick={() => saveMutation.mutate()}
@@ -207,7 +207,7 @@ export function HomepageCurationWorkspace({ token, onAuthFailure }: HomepageCura
                     <div className={styles.slotHead}>
                       <span className={styles.slotLabel}>Slot {position}</span>
                       {slot?.eventId ? (
-                        <button
+                        <button data-testid="homepage-curation-workspace-clear-slot"
                           type="button"
                           className={styles.clearBtn}
                           onClick={() => clearSlot(section.id, position)}
@@ -232,7 +232,7 @@ export function HomepageCurationWorkspace({ token, onAuthFailure }: HomepageCura
                       <p className={styles.emptySlot}>Auto-fill</p>
                     )}
 
-                    <button
+                    <button data-testid="homepage-curation-workspace-button"
                       type="button"
                       className={styles.searchToggle}
                       onClick={() => {
@@ -259,7 +259,7 @@ export function HomepageCurationWorkspace({ token, onAuthFailure }: HomepageCura
                         <ul className={styles.searchResults}>
                           {(searchResultsQuery.data?.items ?? []).map((hit) => (
                             <li key={hit.id}>
-                              <button type="button" className={styles.searchHit} onClick={() => assignEvent(hit)}>
+                              <button data-testid="homepage-curation-workspace-assign-event" type="button" className={styles.searchHit} onClick={() => assignEvent(hit)}>
                                 <span className={styles.hitTitle}>{hit.title}</span>
                                 <span className={styles.hitMeta}>
                                   {hit.venueName} · {formatPacificDateTimeLabel(hit.startTs)}

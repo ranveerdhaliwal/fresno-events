@@ -15,7 +15,7 @@ export const LinkedSourcesSection = memo(function LinkedSourcesSection({
   }
 
   return (
-    <section className={styles.section}>
+    <section data-testid="linked-sources-section" className={styles.section}>
       <h3 className={styles.heading}>Also listed on</h3>
       <ul className={styles.list}>
         {linkedCandidates.map((row) => (

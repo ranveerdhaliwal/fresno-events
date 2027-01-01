@@ -35,7 +35,7 @@ export function CalendarDayTile({
       )}
       data-testid={`calendar-day-${isoDate}`}
     >
-      <div className={styles.dateCorner}>
+      <div data-testid="calendar-day-tile" className={styles.dateCorner}>
         <Text variant="eyebrow" tone="inherit" as="span" className={styles.dow}>
           {dow}
         </Text>

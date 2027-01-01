@@ -10,7 +10,7 @@ export function SelectInput({
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode }) {
   return (
-    <select className={cn(controlStyles.control, className)} {...props}>
+    <select data-testid="select-input" className={cn(controlStyles.control, className)} {...props}>
       {children}
     </select>
   );

@@ -104,7 +104,7 @@ export function Text({
   const resolvedTone = tone ?? defaultTone[variant];
 
   return (
-    <Component
+    <Component data-testid="text"
       className={cn(
         variantClass[variant],
         toneClass[resolvedTone],

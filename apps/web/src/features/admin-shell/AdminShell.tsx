@@ -21,7 +21,7 @@ export function AdminShell() {
 
   return (
     <>
-      <header className={styles.bar}>
+      <header data-testid="admin-shell" className={styles.bar}>
         <Link to="/" className={styles.home}>
           ← What Up Fresno
         </Link>
@@ -42,11 +42,7 @@ export function AdminShell() {
           })}
         </nav>
         <label className={styles.modeToggle}>
-          <input
-            type="checkbox"
-            checked={adminModeEnabled}
-            onChange={toggleAdminMode}
-          />
+          <input data-testid="admin-shell-input" type="checkbox" checked={adminModeEnabled} onChange={toggleAdminMode} />
           Admin mode
         </label>
       </header>

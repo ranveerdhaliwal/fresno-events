@@ -14,7 +14,7 @@ export interface PageChromeProps {
 
 export function PageChrome({ children, mobileNav }: PageChromeProps) {
   return (
-    <div className={styles.page}>
+    <div data-testid="page-chrome" className={styles.page}>
       <div className={styles.chrome}>
         <div className={styles.desktopChrome}>
           <TopNav />

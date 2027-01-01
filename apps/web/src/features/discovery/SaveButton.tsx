@@ -16,8 +16,8 @@ export function SaveButton({
   const saved = items.some((x) => x.id === id);
   const label = (saved ? "Remove from saved" : "Save") + " " + title;
   return (
-    <div className={overlay ? styles.overlay : styles.inline}>
-      <button
+    <div data-testid="save-button" className={overlay ? styles.overlay : styles.inline}>
+      <button data-testid="save-button-save"
         type="button"
         title={label}
         aria-label={label}

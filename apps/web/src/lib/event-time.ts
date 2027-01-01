@@ -120,8 +120,8 @@ export function bucketPeriod(startTs: string, endTs: string | undefined, now = n
 }
 
 export function daysUntil(startTs: string, now = new Date()): number {
-  const start = new Date(startTs);
-  const diff = start.setHours(0, 0, 0, 0) - now.setHours(0, 0, 0, 0);
+  // Compare Pacific calendar labels, independent of device time zone or DST.
+  const diff = Date.parse(toIsoDateLocal(new Date(startTs))) - Date.parse(toIsoDateLocal(now));
   return Math.max(0, Math.round(diff / (1000 * 60 * 60 * 24)));
 }
 

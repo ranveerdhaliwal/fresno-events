@@ -30,7 +30,7 @@ export function SelectableEventRow({
   adminAction
 }: SelectableEventRowProps) {
   return (
-    <div className={patternStyles.rowWrap}>
+    <div data-testid="selectable-event-row" className={patternStyles.rowWrap}>
       <EventRow
         event={event}
         {...(isSelected !== undefined ? { isSelected } : {})}

@@ -30,12 +30,12 @@ export function CandidateDetailDecisionActions({
   return (
     <>
       {hideReject ? null : (
-        <Button variant="reject" disabled={isBusy} onClick={onReject}>
+        <Button data-testid="reject-candidate" variant="reject" disabled={isBusy} onClick={onReject}>
           <X className="size-4" aria-hidden />
           Reject
         </Button>
       )}
-      <Button variant="approve" disabled={isBusy || approveDisabled} onClick={onApprove}>
+      <Button data-testid="approve-candidate" variant="approve" disabled={isBusy || approveDisabled} onClick={onApprove}>
         {isBusy ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />
         ) : (
@@ -52,7 +52,7 @@ export function CandidateDetailDecisionBar({
   ...props
 }: CandidateDetailDecisionActionsProps & { className?: string }) {
   return (
-    <div className={className}>
+    <div data-testid="candidate-detail-decision-bar" className={className}>
       <div className={styles.detailActionsPrimary}>
         <CandidateDetailDecisionActions {...props} />
       </div>
