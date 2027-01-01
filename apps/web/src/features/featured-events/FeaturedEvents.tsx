@@ -14,7 +14,7 @@ import { FeaturedEventsSkeleton } from "./FeaturedEventsSkeleton";
 import styles from "./FeaturedEvents.module.css";
 
 export function FeaturedEvents() {
-  const { viewModel, isLoading } = useHomepageCuration();
+  const { viewModel, isLoading, isError, refetch } = useHomepageCuration();
   const isMobile = useIsMobile();
   const { items } = useSaved();
 
@@ -43,6 +43,14 @@ export function FeaturedEvents() {
         </Link>
       </div>
 
+      {isError && (
+        <div role="alert" data-testid="featured-events-error">
+          Featured picks couldn’t refresh.{" "}
+          <button type="button" data-testid="featured-events-retry" onClick={() => void refetch()}>
+            Retry
+          </button>
+        </div>
+      )}
       <div className={styles.layout}>
         <div className={styles.grid}>
           <div className={styles.heroes}>

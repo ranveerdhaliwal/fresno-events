@@ -70,13 +70,14 @@ export function DaySchedule({ isoDate, onNavigateEvent }: DayScheduleProps) {
     return <DayScheduleSkeleton />;
   }
 
+  const hasPrevious = rows.length > 0;
   const notice = isError ? (
     <div className={styles.notice} role="alert" data-testid="day-schedule-error">
-      {data ? "Could not refresh the schedule. Showing previous results." : "Could not load the schedule."}
+      {hasPrevious ? "Could not refresh the schedule. Showing previous results." : "Could not load the schedule."}
       <button type="button" data-testid="retry-schedule" onClick={() => void refetch()}>Retry</button>
     </div>
   ) : null;
-  if (isError && !data) return notice;
+  if (isError && !hasPrevious) return notice;
 
   return (
     <div className={patternStyles.browseSplit} data-testid="day-schedule">
@@ -85,7 +86,7 @@ export function DaySchedule({ isoDate, onNavigateEvent }: DayScheduleProps) {
         {PERIODS.map((period) => {
           const events = byPeriod.get(period.id) ?? [];
           return (
-            <section key={period.id} className={styles.section}>
+            <section data-testid={`day-period-${period.id}`} key={period.id} className={styles.section}>
               <SecHead
                 title={period.title}
                 {...(period.script ? { script: period.script } : {})}

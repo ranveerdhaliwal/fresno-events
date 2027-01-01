@@ -65,10 +65,10 @@ export function buildVenueSeo(detail: VenueDetailResponse): SeoHeadInput {
   };
 }
 
-export function buildDaySeo(isoDate: string, eventCount: number): SeoHeadInput {
+export function buildDaySeo(isoDate: string, eventCount?: number): SeoHeadInput {
   return {
     title: buildDayTitle(isoDate),
-    description: buildDayDescription(isoDate, eventCount),
+    description: eventCount === undefined ? buildDayTitle(isoDate) : buildDayDescription(isoDate, eventCount),
     canonicalPath: `/day/${isoDate}`,
     ogType: "website"
   };

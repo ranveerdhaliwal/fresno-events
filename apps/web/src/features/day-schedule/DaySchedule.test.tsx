@@ -27,3 +27,10 @@ it("offers retry instead of an empty schedule after an outage", async () => {
   screen.getByRole("button", { name: "Retry" }).click();
   expect(retry).toHaveBeenCalledOnce();
 });
+
+it("does not claim a failed refresh of cached empty data is still empty", async () => {
+  read.mockReturnValue({ isError: true, refetch: vi.fn(), data: { items: [] } });
+  await renderWithSiteRouter(<DaySchedule isoDate="2026-06-10" onNavigateEvent={() => undefined} />);
+  expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+  expect(screen.queryByText(/No events in this block/)).toBeNull();
+});

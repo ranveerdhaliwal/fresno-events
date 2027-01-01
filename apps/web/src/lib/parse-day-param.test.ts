@@ -37,3 +37,10 @@ describe("addDaysIso", () => {
     expect(addDaysIso("2026-01-01", -1)).toBe("2025-12-31");
   });
 });
+
+it("rejects impossible day links instead of rolling into a different month", () => {
+  const anchor = new Date("2027-02-15T12:00:00Z");
+  expect(parseDayParam("2027-02-29", anchor)).toBe("2027-02-15");
+  expect(parseDayParam("31", anchor)).toBe("2027-02-15");
+  expect(parseDayParam("2028-02-29", anchor)).toBe("2028-02-29");
+});

@@ -84,7 +84,7 @@ describe("general event pages",()=>{
  afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs()});
  it("reaches all 121 starts including 21 Friday, 22 Saturday and 12 Sunday",async()=>{
    vi.stubEnv("VITE_API_URL","https://api.example.test");
-   const starts=[16,16,17,17,21,22,12].flatMap((count,d)=>Array.from({length:count},(_,i)=>({event:{id:d+"-"+i,startTs:"2026-12-"+(14+d)+"T19:00:00Z"}})));
+   const starts=[16,16,17,17,21,22,12].flatMap((count,d)=>Array.from({length:count},(_,i)=>({venue:{name:"Hall"},event:{id:d+"-"+i,startTs:"2026-12-"+(14+d)+"T19:00:00Z"}})));
    vi.stubGlobal("fetch",vi.fn(async(url:URL)=>{
      const offset=Number(url.searchParams.get("cursor"));
      return Response.json({ok:true,data:{items:starts.slice(offset,offset+50),nextCursor:offset<100?String(offset+50):null}});
