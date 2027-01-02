@@ -191,6 +191,7 @@ export function UpcomingEvents() {
           </FilterChip>
         ))}
         <select
+          data-testid="upcoming-plan"
           aria-label="Find a plan"
           className={styles.plan}
           value={search.plan ?? ""}

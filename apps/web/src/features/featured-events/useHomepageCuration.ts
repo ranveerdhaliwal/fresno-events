@@ -1,3 +1,4 @@
+import { usePacificDay } from "@/hooks/usePacificDay";
 import { useCatalog } from "../discovery/useCatalog";
 import { picks, ordered } from "../discovery/catalog";
 import { useMemo } from "react";
@@ -24,9 +25,10 @@ export interface HomepageCurationViewModel {
 }
 
 export function useHomepageCuration() {
+  const today = usePacificDay();
   const catalog = useCatalog();
   const query = useQuery({
-    queryKey: eventsKeys.homepage(),
+    queryKey: [...eventsKeys.homepage(), today],
     queryFn: ({ signal }) => getHomepageCuration(signal),
     staleTime: 1000 * 60 * 5,
   });

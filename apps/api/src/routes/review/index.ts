@@ -113,7 +113,7 @@ reviewRoute
     const params = new URLSearchParams({
       select: candidateSelect,
       status: `eq.${status}`,
-      order: status === "approved" || status === "rejected" ? "reviewed_at.desc" : "created_at.desc",
+      order: status === "approved" || status === "rejected" ? "reviewed_at.desc,id.asc" : "created_at.desc,id.asc",
       limit: String(limit),
       offset: String(offset)
     });

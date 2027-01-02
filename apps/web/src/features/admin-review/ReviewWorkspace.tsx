@@ -134,7 +134,8 @@ export function ReviewWorkspace({
 
   const maintenance = useReviewMaintenanceOps(token);
 
-  const bulkActionPending = bulk.isPending || maintenance.isPending;
+  const queueUnavailable = candidatesQuery.isError && !items.length;
+  const bulkActionPending = bulk.isPending || maintenance.isPending || candidatesQuery.isError;
 
   const handleSeriesUpdated = () => {
     queryClient.invalidateQueries({ queryKey: ["admin", "candidate", activeId, token] });
@@ -225,6 +226,7 @@ export function ReviewWorkspace({
               variant="approve"
               size="sm"
               disabled={bulkActionPending || candidatesQuery.isLoading}
+              data-testid="review-approve-all"
               onClick={() => bulk.approveAllMutation.mutate()}
             >
               {bulk.approveAllMutation.isPending ? (
@@ -240,6 +242,7 @@ export function ReviewWorkspace({
               variant="approve"
               size="sm"
               disabled={bulkActionPending || candidatesQuery.isLoading}
+              data-testid="review-approve-updates"
               onClick={() => bulk.approveAllUpdatesMutation.mutate()}
             >
               {bulk.approveAllUpdatesMutation.isPending ? (
@@ -253,9 +256,11 @@ export function ReviewWorkspace({
           <Button
             variant="secondary"
             size="sm"
+            data-testid="review-refresh"
             onClick={() => {
               void candidatesQuery.refetch();
               void tabCountsQuery.refetch();
+              if (activeId && candidateQuery.isError) void candidateQuery.refetch();
             }}
           >
             <RefreshCcw className="size-3.5" aria-hidden />
@@ -269,7 +274,10 @@ export function ReviewWorkspace({
       </header>
 
       {candidatesQuery.isError ? (
-        <ErrorBanner error={candidatesQuery.error} />
+        <div role="alert" className={styles.queueError} data-testid="review-queue-error">
+          <ErrorBanner error={candidatesQuery.error} />
+          <span>{items.length > 0 ? "Showing previous results. " : ""}Refresh the queue before bulk review.</span>
+        </div>
       ) : null}
 
       <AdminMaintenancePanel
@@ -430,7 +438,7 @@ export function ReviewWorkspace({
         </div>
       ) : null}
 
-      <div className={styles.split}>
+      {!queueUnavailable && <div className={styles.split}>
         <div className={styles.listCol}>
           <CandidateList
           groups={listGroups}
@@ -510,7 +518,7 @@ export function ReviewWorkspace({
           ) : null}
           </section>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

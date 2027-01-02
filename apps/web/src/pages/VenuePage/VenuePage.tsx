@@ -1,3 +1,4 @@
+import { ScheduleNotice } from "@/components/ScheduleNotice/ScheduleNotice";
 import { FollowVenue } from "@/features/discovery/FollowVenue";
 import { useCatalog } from "@/features/discovery/useCatalog";
 import { EventViews } from "@/features/discovery/Explore";
@@ -26,7 +27,7 @@ import styles from "./VenuePage.module.css";
 
 export function VenuePage() {
   const { slug = "" } = useParams({ strict: false });
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: [...eventsKeys.venue(slug), "full-schedule"],
     queryFn: async ({ signal }) => {
       const [main, ...others] = await Promise.all(
@@ -40,6 +41,8 @@ export function VenuePage() {
       if (!main) throw new Error("Venue not found");
       return {
         ...main,
+        truncated: [main, ...others].some(v => v?.upcomingEvents.length === 50),
+        partial: others.some(v => !v),
         upcomingEvents: uniqueShows(
           [main, ...others].flatMap((v) => v?.upcomingEvents ?? []),
         ),
@@ -51,7 +54,7 @@ export function VenuePage() {
   const seo = useMemo(() => (data ? buildVenueSeo(data) : null), [data]);
   useSeoHead(seo);
 
-  const truncated = data?.upcomingEvents.length === 50;
+  const truncated = data?.truncated ?? false;
   const year = useCatalog(365, truncated);
   const upcoming = ordered(
     uniqueShows([
@@ -80,13 +83,11 @@ export function VenuePage() {
             </div>
           </div>
         ) : null}
-        {isError || !data ? (
-          !isLoading ? (
-            <Text variant="body2" tone="label">
-              Venue not found.
-            </Text>
-          ) : null
-        ) : null}
+        {(isError || data?.partial) && (
+          <ScheduleNotice noticeId="venue-error" retryId="venue-retry" onRetry={() => void refetch()}>
+            {data ? "Some venue dates may be unavailable." : "Couldn’t load this venue."}
+          </ScheduleNotice>
+        )}
         {data ? (
           <>
             <div className={styles.masthead}>
@@ -145,11 +146,13 @@ export function VenuePage() {
               <p className={styles.details}>Checking later dates…</p>
             )}
             {truncated && year.isError && (
-              <button onClick={() => void year.refetch()}>
-                Later dates unavailable. Retry
-              </button>
+              <ScheduleNotice noticeId="venue-year-error" retryId="venue-year-retry" onRetry={() => void year.refetch()}>
+                Later dates unavailable.
+              </ScheduleNotice>
             )}
-            <EventViews key={slug} items={upcoming} />
+            {(upcoming.length > 0 || !(isError || data.partial || year.isError || year.isLoading)) && (
+              <EventViews key={slug} items={upcoming} />
+            )}
             <Link to="/" className={styles.back}>
               ← Back home
             </Link>

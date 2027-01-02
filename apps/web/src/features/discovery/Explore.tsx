@@ -1,3 +1,4 @@
+import { ScheduleNotice } from "@/components/ScheduleNotice/ScheduleNotice";
 import { useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { ArrowRight, LayoutGrid, List, Search } from "lucide-react";
@@ -69,7 +70,7 @@ function marquee(all: ReturnType<typeof groups>) {
 }
 function Venues({ entries }: { entries: ReturnType<typeof groups> }) {
   return (
-    <div className={styles.venues}>
+    <div data-testid="venue-directory" className={styles.venues}>
       {entries.map(({ venue, items, first }) => {
         const art = venueArt(venue.name);
         const img = items.find(
@@ -77,6 +78,7 @@ function Venues({ entries }: { entries: ReturnType<typeof groups> }) {
         )?.heroImage?.cdnUrl;
         return (
           <Link
+            data-testid={`venue-card-${venue.slug}`}
             key={venue.id}
             to="/venue/$slug"
             params={{ slug: venue.slug }}
@@ -90,6 +92,7 @@ function Venues({ entries }: { entries: ReturnType<typeof groups> }) {
             >
               {!art && img && (
                 <img
+                  key={img}
                   src={img}
                   loading="lazy"
                   alt=""
@@ -119,7 +122,7 @@ export function CategoryShelf() {
   if (!q.data?.length) return null;
   const items = q.data;
   return (
-    <section className={styles.section} id="categories">
+    <section className={styles.section} data-testid="category-shelf" id="categories">
       <header className={styles.heading}>
         <SectionTitle size="md" script="browse" scriptJoin="tight">
           CATEGORIES
@@ -132,6 +135,7 @@ export function CategoryShelf() {
           if (!total) return null;
           return (
             <Link
+              data-testid={`category-${key}`}
               key={key}
               to="/browse/$category"
               params={{ category: key }}
@@ -158,7 +162,7 @@ export function VenueShelf() {
   const all = groups(q.data);
   const top = marquee(all);
   return (
-    <section className={styles.section} id="venues">
+    <section className={styles.section} data-testid="venue-shelf" id="venues">
       <header className={styles.heading}>
         <SectionTitle size="md" script="local" scriptJoin="tight">
           VENUES
@@ -186,7 +190,7 @@ export function EventViews({ items }: { items: EventListItem[] }) {
   const first = filtered[0],
     last = filtered.at(-1);
   return (
-    <div className={styles.results}>
+    <div data-testid="event-views" className={styles.results}>
       <div className={styles.heading}>
         <span aria-live="polite">
           {count(filtered.length)}
@@ -201,7 +205,7 @@ export function EventViews({ items }: { items: EventListItem[] }) {
           )}
         </span>
         <div className={styles.actions}>
-          {items.length > 8 && (
+          {(items.length > 8 || search) && (
             <SearchBox
               text={search}
               setText={setSearch}
@@ -215,6 +219,7 @@ export function EventViews({ items }: { items: EventListItem[] }) {
           >
             <button
               type="button"
+              data-testid="event-view-tiles"
               aria-pressed={!list}
               onClick={() => setList(false)}
             >
@@ -223,6 +228,7 @@ export function EventViews({ items }: { items: EventListItem[] }) {
             </button>
             <button
               type="button"
+              data-testid="event-view-list"
               aria-pressed={list}
               onClick={() => setList(true)}
             >
@@ -256,7 +262,7 @@ export function EventViews({ items }: { items: EventListItem[] }) {
             const card = toFeatureCardViewModel(item);
             const game = gameArt(card.title);
             return (
-              <article className={styles.tile} key={card.id}>
+              <article data-testid={`event-tile-${card.id}`} className={styles.tile} key={card.id}>
                 <Link to="/event/$slug" params={{ slug: card.slug }}>
                   <div
                     className={styles.tileArt}
@@ -273,6 +279,7 @@ export function EventViews({ items }: { items: EventListItem[] }) {
                           className={styles.poster}
                           loading="lazy"
                           alt=""
+                          key={card.imageUrl}
                           src={card.imageUrl}
                           onError={(e) => (e.currentTarget.hidden = true)}
                         />
@@ -312,9 +319,10 @@ function SearchBox({
   label: string;
 }) {
   return (
-    <label className={styles.search}>
+    <label data-testid="explore-search" className={styles.search}>
       <Search size={17} />
       <input
+        data-testid="explore-search-input"
         type="search"
         placeholder={label}
         aria-label={label}
@@ -349,7 +357,7 @@ export function ExplorePage({ venues = false }: { venues?: boolean }) {
     <PageChrome
       mobileNav={{ variant: "day", title: venues ? "VENUES" : "EVENTS" }}
     >
-      <div className={styles.section}>
+      <div data-testid="explore-page" className={styles.section}>
         <Link
           className={styles.link}
           to="/"
@@ -362,6 +370,7 @@ export function ExplorePage({ venues = false }: { venues?: boolean }) {
             {name.toUpperCase()}
           </SectionTitle>
           <select
+            data-testid="explore-range"
             className={styles.range}
             value={days}
             onChange={(e) => setDays(Number(e.currentTarget.value))}
@@ -371,13 +380,14 @@ export function ExplorePage({ venues = false }: { venues?: boolean }) {
             <option value={365}>Next 12 months</option>
           </select>
         </header>
+        {q.isError && (
+          <ScheduleNotice noticeId="explore-error" retryId="explore-retry" onRetry={() => void q.refetch()}>
+            {items.length ? "Couldn’t refresh events. Showing previous results." : "Couldn’t load events."}
+          </ScheduleNotice>
+        )}
         {q.isLoading ? (
-          <p>Loading calendar…</p>
-        ) : q.isError ? (
-          <button onClick={() => void q.refetch()}>
-            Couldn’t load events. Retry
-          </button>
-        ) : venues ? (
+          <p data-testid="explore-loading">Loading calendar…</p>
+        ) : q.isError && !items.length ? null : venues ? (
           <>
             <div className={styles.heading}>
               <SearchBox text={term} setText={setTerm} label="Find a venue" />

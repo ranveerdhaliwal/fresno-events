@@ -20,18 +20,3 @@
   color: var(--text-label);
   font-weight: var(--text-weight-semibold);
 }
-
-.notice {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 16px;
-  color: var(--text-label);
-}
-
-.notice button {
-  min-height: 44px;
-  padding: 8px 16px;
-  cursor: pointer;
-}

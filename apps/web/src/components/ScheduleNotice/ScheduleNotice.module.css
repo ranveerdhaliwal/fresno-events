@@ -1,0 +1,21 @@
+.notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  color: var(--text-label);
+}
+
+.notice button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: var(--border-card);
+  border-radius: 24px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.25;
+  font-weight: 700;
+  cursor: pointer;
+}

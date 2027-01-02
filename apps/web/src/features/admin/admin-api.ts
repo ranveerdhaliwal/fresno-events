@@ -250,6 +250,13 @@ export async function runPriorityRerankOps(token: string, dryRun: boolean, sourc
   );
 }
 
+function validCandidate(row: EventCandidate): boolean {
+  return [row?.id, row?.source, row?.status, row?.title, row?.startTs].every(
+    (field) => typeof field === "string" && field.trim().length > 0
+  ) && typeof row.venueName === "string" && Number.isFinite(Date.parse(row.startTs)) &&
+    !!row.normalizedEvent && typeof row.normalizedEvent === "object" && !Array.isArray(row.normalizedEvent);
+}
+
 export async function listCandidates(
   token: string,
   status: CandidateStatusFilter,
@@ -258,6 +265,7 @@ export async function listCandidates(
   const pageSize = 500;
   const maxItems = opts?.limit ?? 5000;
   const all: EventCandidateListResponse["items"] = [];
+  const seen = new Set<string>();
   let offset = opts?.offset ?? 0;
   let generatedAt = new Date().toISOString();
 
@@ -268,6 +276,16 @@ export async function listCandidates(
       offset: String(offset)
     });
     const page = await adminFetch<EventCandidateListResponse>(token, `/review/candidates?${params}`);
+    if (!Array.isArray(page?.items) || page.items.length > Math.min(pageSize, maxItems - all.length) ||
+        (page.offset !== undefined && page.offset !== offset)) {
+      throw new Error("Received an invalid candidate page.");
+    }
+    for (const row of page.items) {
+      if (!validCandidate(row) || seen.has(row.id)) {
+        throw new Error("Received an invalid or repeated candidate.");
+      }
+      seen.add(row.id);
+    }
     generatedAt = page.generatedAt;
     all.push(...page.items);
     if (page.items.length < pageSize) {
@@ -305,7 +323,11 @@ export async function unlinkCandidateFromSeries(token: string, id: string, candi
 }
 
 export async function getCandidate(token: string, id: string) {
-  return adminFetch<EventCandidateDetailResponse>(token, `/review/candidates/${encodeURIComponent(id)}`);
+  const detail = await adminFetch<EventCandidateDetailResponse>(token, `/review/candidates/${encodeURIComponent(id)}`);
+  if (!validCandidate(detail?.candidate) || detail.candidate.id !== id) {
+    throw new Error("Unexpected candidate detail. Refresh before reviewing.");
+  }
+  return detail;
 }
 
 export async function approveCandidate(token: string, id: string, body: ApproveBody) {
@@ -501,8 +523,9 @@ async function adminFetch<T>(token: string, path: string, init: RequestInit = {}
     throw new AdminApiError(`Request failed with ${response.status} and no JSON body.`, response.status);
   }
 
-  if (!payload.ok) {
-    throw new AdminApiError(payload.error.message, response.status);
+  if (!response.ok || payload?.ok !== true || !("data" in payload)) {
+    const message = payload?.ok === false ? payload.error?.message : undefined;
+    throw new AdminApiError(message || "The review API returned an invalid response.", response.status);
   }
 
   return payload.data;

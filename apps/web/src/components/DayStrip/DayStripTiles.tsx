@@ -22,7 +22,7 @@ function TileContent({ tile }: { tile: DayStripTile }) {
         {tile.dayNum}
       </Text>
       <Text variant="body3" tone="inherit" as="span" className={styles.dcount}>
-        {tile.count} events
+        {tile.count} {tile.count === 1 ? "event" : "events"}
       </Text>
     </>
   );

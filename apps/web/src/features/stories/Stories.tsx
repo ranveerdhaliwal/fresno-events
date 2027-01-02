@@ -20,6 +20,7 @@ function Art({ story }: { story: Story }) {
   return (
     <div
       aria-hidden
+      data-testid="story-art"
       className={s.art}
       style={{
         backgroundPosition:
@@ -31,6 +32,7 @@ function Art({ story }: { story: Story }) {
 function Teaser({ story }: { story: Story }) {
   return (
     <Link
+      data-testid={`story-teaser-${story.slug}`}
       className={s.card}
       to="/around-town/$storySlug"
       params={{ storySlug: story.slug }}
@@ -57,7 +59,7 @@ export function AroundTown({ archive = false }: { archive?: boolean }) {
   );
   if (!items.length) return null;
   return (
-    <section className={s.section} id="around-town">
+    <section className={s.section} data-testid="around-town" id="around-town">
       <header>
         <SectionTitle
           as={archive ? "h1" : "h2"}
@@ -97,13 +99,13 @@ export function StoriesPage() {
   return (
     <PageChrome mobileNav={{ variant: "day", title: "AROUND TOWN" }}>
       {!hasStories || (storySlug && !story) ? (
-        <div className={s.section}>
+        <div data-testid="story-unavailable" className={s.section}>
           Story unavailable. <Link to="/">Back to events</Link>
         </div>
       ) : !story ? (
         <AroundTown archive />
       ) : (
-        <article className={s.story}>
+        <article data-testid="story-article" className={s.story}>
           <Link to="/around-town">← Around Town</Link>
           <div className={s.paper}>
             <div className={s.body}>

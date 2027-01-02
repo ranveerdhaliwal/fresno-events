@@ -1,6 +1,8 @@
 import { readPreviewWindow } from "./preview-window";
 import { isPreview, publicApiUrl } from "@/lib/preview-api";
 import {
+  eventCategories,
+  type EventStatus,
   buildSection,
   resolvePacificDateWindow,
   pacificStartOfDay,
@@ -18,19 +20,66 @@ import {
 import { getMockEventBySlug, getMockEventList } from "@/services/events.mock";
 import type { EventDetailResult, EventListResult, HomepageCurationResult } from "@/services/events.types";
 
-// Validate each page before filtering, merging or publishing it to the query cache.
-// An invalid preview timestamp must not silently disappear into an empty day.
-function validScheduleRow(item: EventListItem): boolean {
-  const event = item?.event;
-  return typeof event?.id === "string" && event.id.length > 0 &&
-    typeof event.startTs === "string" && Number.isFinite(Date.parse(event.startTs)) &&
-    (event.endTs == null || (typeof event.endTs === "string" && Number.isFinite(Date.parse(event.endTs)))) &&
-    typeof item.venue?.name === "string";
+function text(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
 }
 
-function checkedPage(data: EventListResponse): EventListResponse {
-  if (!Array.isArray(data?.items) || !data.items.every(validScheduleRow)) {
-    throw new Error("Invalid event list response");
+function validDay(value: unknown) {
+  if (!text(value) || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(+date) && date.toISOString().startsWith(value);
+}
+
+function timestamp(value: unknown) {
+  return (
+    text(value) &&
+    validDay(value.slice(0, 10)) &&
+    /T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i.test(value) &&
+    Number.isFinite(Date.parse(value))
+  );
+}
+
+const statuses: readonly EventStatus[] = ["scheduled", "sold_out", "cancelled", "inferred_cancelled", "postponed"];
+
+// Validate each page before any filtering or merging, including fields used by discovery.
+function validScheduleRow(item: EventListItem): boolean {
+  const event = item?.event;
+  const venue = item?.venue;
+  return (
+    text(event?.id) &&
+    text(event.title) &&
+    text(event.slug) &&
+    eventCategories.includes(event.category) &&
+    statuses.includes(event.status) &&
+    text(venue?.id) &&
+    text(venue.name) &&
+    text(venue.slug) &&
+    timestamp(event.startTs) &&
+    (event.endTs == null || timestamp(event.endTs)) &&
+    (event.tags === undefined || (Array.isArray(event.tags) && event.tags.every((tag) => typeof tag === "string"))) &&
+    (item.heroImage == null || text(item.heroImage.cdnUrl))
+  );
+}
+
+function validRows(rows: EventListItem[]) {
+  return Array.isArray(rows) && rows.every(validScheduleRow);
+}
+
+function validBucket(bucket: Pick<EventSectionsResponse["today"], "preview" | "total" | "hidden">) {
+  return (
+    validRows(bucket?.preview) &&
+    Number.isSafeInteger(bucket.total) &&
+    Number.isSafeInteger(bucket.hidden) &&
+    bucket.hidden >= 0 &&
+    bucket.total === bucket.preview.length + bucket.hidden
+  );
+}
+
+function checkedPage(data: EventListResponse, opaque = false): EventListResponse {
+  if (!validRows(data?.items)) throw new Error("Invalid event list response");
+  const cursor = data.nextCursor;
+  if (cursor !== null && (!text(cursor) || (!opaque && !/^[1-9]\d*$/.test(cursor)))) {
+    throw new Error("Invalid event page cursor");
   }
   return data;
 }
@@ -86,39 +135,10 @@ export async function listSeriesEvents(seriesId: string, signal?: AbortSignal): 
     return createMockResult({});
   }
 
-  try {
-    const url = publicApiUrl("/events", apiUrl);
-    url.searchParams.set("series_id", seriesId);
-    url.searchParams.set("limit", "50");
-    const items: EventListItem[] = [];
-    const seenCursors = new Set<string>();
-    let generatedAt = "";
-    while (true) {
-      const response = await fetch(url, createRequestInit(signal));
-      if (!response.ok) throw new Error(`Events API responded with ${response.status}`);
-      const payload = (await response.json()) as ApiResponse<EventListResponse>;
-      if (!payload.ok) throw new Error(payload.error.message);
-      items.push(...payload.data.items);
-      generatedAt = payload.data.generatedAt;
-      const cursor = payload.data.nextCursor;
-      if (!cursor) break;
-      if (seenCursors.has(cursor)) throw new Error("Events API repeated a series cursor");
-      seenCursors.add(cursor);
-      url.searchParams.set("cursor", cursor);
-    }
-    return {
-      items,
-      nextCursor: null,
-      source: "api",
-      generatedAt
-    };
-  } catch (error) {
-    if (isPreview()) throw error;
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw error;
-    }
-    return createMockResult({});
-  }
+  const url = publicApiUrl("/events", apiUrl);
+  url.searchParams.set("series_id", seriesId);
+  url.searchParams.set("limit", "50");
+  return readEventPages(url, signal, true);
 }
 
 export async function getEventSections(
@@ -154,12 +174,10 @@ export async function getEventSections(
   // Do not cache a malformed response as a successful (possibly empty) schedule.
   for (const bucket of [payload.data?.today, payload.data?.week, payload.data?.weekend]) {
     if (
-      !Array.isArray(bucket?.preview) ||
-      !Number.isInteger(bucket.total) ||
-      !Number.isInteger(bucket.hidden) ||
-      !Number.isFinite(Date.parse(bucket.fromIso)) ||
-      !Number.isFinite(Date.parse(bucket.untilIso)) ||
-      !bucket.preview.every(validScheduleRow)
+      !validBucket(bucket) ||
+      !validDay(bucket.fromIso) ||
+      !validDay(bucket.untilIso) ||
+      bucket.fromIso > bucket.untilIso
     ) {
       throw new Error("Invalid event section response");
     }
@@ -188,6 +206,24 @@ export async function getCalendarMonth(
   if (!payload.ok) {
     throw new Error(payload.error.message);
   }
+  const data = payload.data;
+  if (
+    data?.year !== year ||
+    data.month !== month ||
+    !Array.isArray(data.days) ||
+    !data.days.every((day) => validBucket(day) && validDay(day.isoDate)) ||
+    !Array.isArray(data.weeks) ||
+    !data.weeks.every(
+      (week) =>
+        validBucket(week) &&
+        validDay(week.fromIso) &&
+        validDay(week.untilIso) &&
+        week.fromIso <= week.untilIso &&
+        text(week.label)
+    )
+  ) {
+    throw new Error("Invalid calendar response");
+  }
   return { ...payload.data, source: "api" };
 }
 
@@ -205,6 +241,9 @@ export async function getVenueDetail(slug: string, signal?: AbortSignal) {
   if (!payload.ok) {
     throw new Error(payload.error.message);
   }
+  if (!text(payload.data?.venue?.name) || !text(payload.data.venue.slug) || !validRows(payload.data.upcomingEvents)) {
+    throw new Error("Invalid venue response");
+  }
   return payload.data;
 }
 
@@ -215,46 +254,37 @@ export async function getEventDetail(slug: string, signal?: AbortSignal): Promis
     return createMockDetailResult(slug);
   }
 
-  try {
-    const response = await fetch(publicApiUrl(`/events/${slug}`, apiUrl), createRequestInit(signal));
+  const response = await fetch(publicApiUrl(`/events/${slug}`, apiUrl), createRequestInit(signal));
 
-    if (!response.ok) {
-      throw new Error(`Event API responded with ${response.status}`);
-    }
-
-    const payload = (await response.json()) as ApiResponse<EventDetailResponse>;
-
-    if (!payload.ok) {
-      throw new Error(payload.error.message);
-    }
-
-    const item: EventListItem = {
-      event: payload.data.event,
-      venue: payload.data.venue,
-      ...(payload.data.heroImage ? { heroImage: payload.data.heroImage } : {})
-    };
-
-    return {
-      detail: payload.data,
-      item,
-      source: "api",
-      generatedAt: new Date().toISOString()
-    };
-  } catch (error) {
-    if (isPreview()) throw error;
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw error;
-    }
-
-    const mock = getMockEventBySlug(slug);
-
-    if (!mock) {
-      throw error;
-    }
-
-    console.warn("Falling back to mock event detail because the Events API is unavailable.", error);
-    return createMockDetailResult(slug);
+  if (!response.ok) {
+    throw new Error(`Event API responded with ${response.status}`);
   }
+
+  const payload = (await response.json()) as ApiResponse<EventDetailResponse>;
+
+  if (!payload.ok) {
+    throw new Error(payload.error.message);
+  }
+
+  if (
+    !validScheduleRow(payload.data) ||
+    !validRows(payload.data.relatedEvents) ||
+    (payload.data.seriesEvents !== undefined && !validRows(payload.data.seriesEvents))
+  ) {
+    throw new Error("Invalid event detail");
+  }
+  const item: EventListItem = {
+    event: payload.data.event,
+    venue: payload.data.venue,
+    ...(payload.data.heroImage ? { heroImage: payload.data.heroImage } : {})
+  };
+
+  return {
+    detail: payload.data,
+    item,
+    source: "api",
+    generatedAt: new Date().toISOString()
+  };
 }
 
 export async function getHomepageCuration(signal?: AbortSignal): Promise<HomepageCurationResult> {
@@ -276,6 +306,13 @@ export async function getHomepageCuration(signal?: AbortSignal): Promise<Homepag
     throw new Error(payload.error.message);
   }
 
+  if (
+    !Array.isArray(payload.data?.featured) ||
+    !payload.data.featured.every((slot) => validScheduleRow(slot?.item)) ||
+    !validRows(payload.data.biggestMonth)
+  ) {
+    throw new Error("Invalid homepage response");
+  }
   return {
     ...payload.data,
     source: "api"
@@ -329,24 +366,35 @@ async function listEvents(options: {
       ...result,
       source: "api",
       items: result.items.filter(
-        ({ event }) =>
-          Date.parse(event.startTs) >= +from || (options.ongoing && Date.parse(event.endTs ?? "") > +from)
+        ({ event }) => Date.parse(event.startTs) >= +from || (options.ongoing && Date.parse(event.endTs ?? "") > +from)
       )
     };
   }
+  return readEventPages(url, options.signal);
+}
+
+async function readEventPages(url: URL, signal?: AbortSignal, series = false): Promise<EventListResult> {
   const items = new Map<string, EventListItem>();
+  const seen = new Set<string>();
   let previous = 0;
   for (;;) {
-    const response = await fetch(new URL(url), createRequestInit(options.signal));
+    const response = await fetch(new URL(url), createRequestInit(signal));
     if (!response.ok) throw new Error("Events API responded with " + response.status);
     const payload = (await response.json()) as ApiResponse<EventListResponse>;
     if (!payload.ok) throw new Error(payload.error.message);
-    const { items: rows, nextCursor, generatedAt } = checkedPage(payload.data);
+    const { items: rows, nextCursor, generatedAt } = checkedPage(payload.data, series);
+    const count = items.size;
     for (const item of rows) items.set(item.event.id, item);
-    if (!nextCursor) return { items: [...items.values()], nextCursor: null, source: "api", generatedAt };
-    const offset = Number(nextCursor);
-    if (!Number.isSafeInteger(offset) || offset <= previous) throw new Error("Invalid event page cursor");
-    previous = offset;
+    if (nextCursor === null) return { items: [...items.values()], nextCursor: null, source: "api", generatedAt };
+    // Legacy series cursors are opaque. General list cursors must advance numerically.
+    if (items.size === count) throw new Error("Event page cursor made no progress");
+    if (seen.has(nextCursor)) throw new Error("Repeated event page cursor");
+    seen.add(nextCursor);
+    if (!series) {
+      const offset = Number(nextCursor);
+      if (!Number.isSafeInteger(offset) || offset <= previous) throw new Error("Invalid event page cursor");
+      previous = offset;
+    }
     url.searchParams.set("cursor", nextCursor);
   }
 }
@@ -359,9 +407,7 @@ function createRequestInit(signal?: AbortSignal): RequestInit {
 }
 
 function createMockResult(options: { from?: Date; until?: Date } = {}): EventListResult {
-  const items = getMockEventList().filter((item) =>
-    isWithinWindow(item.event.startTs, options.from, options.until)
-  );
+  const items = getMockEventList().filter((item) => isWithinWindow(item.event.startTs, options.from, options.until));
 
   return {
     items,
@@ -411,9 +457,7 @@ function createMockDetailResult(slug: string): EventDetailResult {
     detail: {
       event: item.event,
       venue: item.venue,
-      ...(item.heroImage
-        ? { heroImage: item.heroImage, galleryImages: [item.heroImage] }
-        : { galleryImages: [] }),
+      ...(item.heroImage ? { heroImage: item.heroImage, galleryImages: [item.heroImage] } : { galleryImages: [] }),
       relatedEvents: getMockEventList()
         .filter((related) => related.event.id !== item.event.id)
         .slice(0, 3)

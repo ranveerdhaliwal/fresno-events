@@ -4,23 +4,23 @@ import type { Venue } from "@fresno-events/shared";
 import styles from "./Discovery.module.css";
 type Follow = Pick<Venue, "slug" | "name">;
 const key = "whatupfresno.following.v1";
-function read(): Follow[] {
+const loadError = "Could not read followed venues. Check browser storage and reload.";
+function read(): Follow[] | null {
   try {
     const values = JSON.parse(localStorage.getItem(key) ?? "[]");
-    return Array.isArray(values)
-      ? values
-          .filter(
-            (v) => typeof v?.name === "string" && typeof v.slug === "string" && /^[a-z0-9-]+$/i.test(v.slug)
-          )
-          .slice(0, 40)
-      : [];
+    if (!Array.isArray(values) || values.length > 40 || !values.every(
+      v => typeof v?.name === "string" && typeof v.slug === "string" && /^[a-z0-9-]+$/i.test(v.slug)
+    )) return null;
+    return values;
   } catch {
-    return [];
+    return null;
   }
 }
 export function useFollowing() {
-  const [items, set] = useState(read);
-  const [error, message] = useState("");
+  const [stored, set] = useState(read);
+  const [writeError, message] = useState("");
+  const items = stored ?? [];
+  const error = stored === null ? loadError : writeError;
   useEffect(() => {
     const sync = () => set(read());
     window.addEventListener("storage", sync);
@@ -32,6 +32,7 @@ export function useFollowing() {
   }, []);
   function toggle({ slug, name }: Follow) {
     const current = read();
+    if (!current) return set(null);
     const next = current.some((v) => v.slug === slug)
       ? current.filter((v) => v.slug !== slug)
       : [...current, { name, slug }];
@@ -50,8 +51,8 @@ export function FollowVenue({ venue }: { venue: Follow }) {
   const { items, error, toggle } = useFollowing();
   const active = items.some((x) => x.slug === venue.slug);
   return (
-    <div className={styles.controls}>
-      <button type="button" aria-pressed={active} onClick={() => toggle(venue)}>
+    <div data-testid="follow-venue" className={styles.controls}>
+      <button data-testid="follow-venue-toggle" type="button" aria-pressed={active} onClick={() => toggle(venue)}>
         {active ? "Following venue" : "Follow venue"}
       </button>
       {active && <Link to="/saved">My venues</Link>}
@@ -62,9 +63,9 @@ export function FollowVenue({ venue }: { venue: Follow }) {
 export function FollowedVenues() {
   const { items, error, toggle } = useFollowing();
   return (
-    <section>
+    <section data-testid="followed-venues">
       <h2>Venues I follow</h2>
-      {items.length ? (
+      {error && !items.length ? null : items.length ? (
         <>
           <div className={styles.controls}>
             <Link to="/" search={{ plan: "following" }} hash="upcoming">
@@ -76,7 +77,7 @@ export function FollowedVenues() {
               <Link to="/venue/$slug" params={{ slug: v.slug }}>
                 {v.name}
               </Link>
-              <button aria-label={"Unfollow " + v.name} onClick={() => toggle(v)}>
+              <button data-testid={`unfollow-${v.slug}`} aria-label={"Unfollow " + v.name} onClick={() => toggle(v)}>
                 Unfollow
               </button>
             </div>

@@ -1,3 +1,4 @@
+import { ScheduleNotice } from "@/components/ScheduleNotice/ScheduleNotice";
 import { useQuery } from "@tanstack/react-query";
 import { addDaysToIsoDate, pacificStartOfDay } from "@fresno-events/shared";
 import { usePacificDay } from "@/hooks/usePacificDay";
@@ -8,7 +9,7 @@ import { Schedule } from "./WeekendPage";
 import styles from "./Discovery.module.css";
 export function PlanSchedule({ plan }: { plan: Plan }) {
   const today = usePacificDay();
-  const { items: venues } = useFollowing();
+  const { items: venues, error: followError } = useFollowing();
   const query = useQuery({
     queryKey: ["plans", today],
     queryFn: ({ signal }) =>
@@ -20,22 +21,21 @@ export function PlanSchedule({ plan }: { plan: Plan }) {
     staleTime: 60000,
     refetchInterval: 300000
   });
+  if (plan === "following" && followError)
+    return <p data-testid="plan-follow-error" role="alert">{followError}</p>;
   if (plan === "following" && !venues.length)
-    return <p>Open an event’s venue and choose Follow venue to see its upcoming events here.</p>;
-  if (query.isLoading) return <p>Checking dates…</p>;
-  if (!query.data || query.isError)
-    return (
-      <div role="alert" className={styles.controls}>
-        Couldn’t load plans. <button onClick={() => void query.refetch()}>Retry</button>
-      </div>
-    );
-  const matches = forPlan(
-    query.data.items,
-    plan,
-    venues.map((v) => v.slug)
+    return <p data-testid="plan-no-venues">Open an event’s venue and choose Follow venue to see its upcoming events here.</p>;
+  if (query.isLoading) return <p data-testid="plan-loading">Checking dates…</p>;
+  const matches = forPlan(query.data?.items ?? [], plan, venues.map((v) => v.slug));
+  const notice = (
+    <ScheduleNotice noticeId="plan-error" retryId="plan-retry" onRetry={() => void query.refetch()}>
+      {matches.length ? "Couldn’t refresh plans. Showing previous results." : "Couldn’t load plans."}
+    </ScheduleNotice>
   );
+  if (!query.data || (query.isError && !matches.length)) return notice;
   return (
-    <section className={styles.list}>
+    <section data-testid="plan-schedule" className={styles.list}>
+      {query.isError && notice}
       <p>
         {plan === "tonight" ? "Starts at 5 PM or later today" : "Next seven days"} · {matches.length}{" "}
         {matches.length === 1 ? "event" : "events"}

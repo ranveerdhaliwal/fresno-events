@@ -20,6 +20,11 @@ describe("DayStrip", () => {
 describe("DayStripTiles", () => {
   const tiles = buildDayStripTilesThroughSunday(new Date("2026-06-10T12:00:00-07:00"), new Map());
 
+  it("uses a singular label for one event", async () => {
+    await renderWithSiteRouter(<DayStripTiles tiles={[{ ...tiles[0]!, count: 1 }]} />);
+    expect(screen.getByText("1 event")).toBeInTheDocument();
+  });
+
   it("renders tile labels", async () => {
     await renderWithSiteRouter(<DayStripTiles tiles={tiles.slice(0, 1)} />);
     expect(screen.getByText("0 events")).toBeInTheDocument();

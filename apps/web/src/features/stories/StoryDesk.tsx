@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { usePacificDay } from "@/hooks/usePacificDay";
 import { issue } from "./issues";
-import { channels, drafts, fromStory, ready, type Pitch } from "./desk";
+import { channels, drafts, ready, type Pitch } from "./desk";
 import directory from "../../../../../docs/research/2026-12-26-around-town/sources.csv?raw";
 import s from "./StoryDesk.module.css";
-const key = "wuf-story-desk-v1";
+import { loadWorkspace, retainDraft, saveWorkspace } from "./workspace";
 const sources = directory
   .trim()
   .split(/\r?\n/)
@@ -15,34 +15,39 @@ const sources = directory
       .split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
       .map((v) => v.replace(/^"|"$/g, "")),
   );
-function initialize(): Pitch[] {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) ?? "null") as
-      Pitch[] | null;
-    if (Array.isArray(data) && data.length) return data;
-  } catch {
-    /* Storage may be blocked */
-  }
-  return issue.map(fromStory);
-}
 export default function StoryDesk() {
   const today = usePacificDay();
-  const [rows, setRows] = useState(initialize);
-  const [active, setActive] = useState(0);
+  const [workspace, setWorkspace] = useState(() => loadWorkspace());
   const [channel, setChannel] =
     useState<(typeof channels)[number]>("Instagram");
   const [status, setStatus] = useState("");
   const [filter, setFilter] = useState("");
+  const pending = workspace && "problem" in workspace ? workspace.problem : null;
+  useEffect(() => {
+    // Restore protection when opening a draft recovered from a prior reload.
+    if (workspace && "problem" in workspace) retainDraft(workspace);
+  }, [workspace]);
+
+  if (!workspace) return (
+    <main className={s.desk} data-testid="story-desk-load-error">
+      <p role="alert">Could not read saved pitches. Your stored drafts have been left untouched.</p>
+      <button type="button" data-testid="story-desk-reload" onClick={()=>setWorkspace(loadWorkspace())}>Retry</button>
+    </main>
+  );
+  const {rows,active,base}=workspace;
   const p = rows[active]!;
   const text = drafts(p)[channel];
-  function save(next: Pitch[]) {
-    setRows(next);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      setStatus("Saved in this browser");
-    } catch {
-      setStatus("Storage unavailable. Export before leaving.");
-    }
+  function save(next: Pitch[], selected = active) {
+    const result = saveWorkspace({rows:next,active:selected,base});
+    setWorkspace(result);
+    setStatus("problem" in result ? "" : "Saved in this browser");
+  }
+  function discard() {
+    const latest=loadWorkspace(true);
+    if(latest){
+      setWorkspace(latest);
+      setStatus("Restored saved pitches.");
+    } else setStatus("Could not read saved pitches. Your draft is still open.");
   }
   function change(patch: Partial<Pitch>) {
     save(
@@ -68,8 +73,7 @@ export default function StoryDesk() {
       approved: false,
       edits: {},
     };
-    save([next, ...rows]);
-    setActive(0);
+    save([next, ...rows], 0);
   }
   function download() {
     const link = document.createElement("a");
@@ -94,19 +98,29 @@ export default function StoryDesk() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   return (
-    <main className={s.desk}>
+    <main data-testid="story-desk" className={s.desk}>
       <header>
         <h1>Story desk</h1>
-        <button onClick={add}>+ New pitch</button>
-        <button onClick={download}>Export drafts</button>
+        <button disabled={!!pending} data-testid="story-desk-new" onClick={add}>+ New pitch</button>
+        <button data-testid="story-desk-export" aria-describedby="backup-description" onClick={download}>Export all drafts</button>
       </header>
-      <p>
-        Local workspace · Edits stay in this browser. Export to keep a copy.
-        Approval here never posts or changes the site.
+      <p id="backup-description">
+        Private backup includes all pitches, unpublished text, sources, shot lists, credits,
+        approval status and every channel’s edits. Use Copy for only the visible channel text.
+        Local approval never publishes.
       </p>
+      {pending && (
+        <section role="alert" data-testid="story-desk-unsaved">
+          <p>{pending==="conflict"
+            ? "Saved pitches changed in another tab. Export this draft before loading the other version."
+            : "Save failed. Keep this tab open and export a backup before leaving."}</p>
+          <button type="button" data-testid="story-desk-retry" onClick={()=>save(rows)}>Retry save</button>
+          <button type="button" data-testid="story-desk-discard" onClick={discard}>Discard unsaved changes and reload</button>
+        </section>
+      )}
       <details>
         <summary>Source directory · {sources.length}</summary>
-        <input
+        <input data-testid="story-desk-filter"
           type="search"
           placeholder="Find a source or topic"
           aria-label="Find a source or topic"
@@ -148,11 +162,12 @@ export default function StoryDesk() {
       <div className={s.layout}>
         <aside>
           {rows.map((r, i) => (
-            <button
+            <button data-testid="story-desk-choose"
+              disabled={!!pending}
               key={r.id}
               aria-pressed={i === active}
               onClick={() => {
-                setActive(i);
+                setWorkspace({rows,active:i,base});
                 setStatus("");
               }}
             >
@@ -175,7 +190,7 @@ export default function StoryDesk() {
           )}
           <label>
             Headline
-            <input
+            <input data-testid="story-desk-title"
               value={p.title}
               onChange={(e) =>
                 change({ title: e.target.value, checked: false })
@@ -184,14 +199,14 @@ export default function StoryDesk() {
           </label>
           <label>
             Opening line
-            <input
+            <input data-testid="story-desk-hook"
               value={p.hook}
               onChange={(e) => change({ hook: e.target.value })}
             />
           </label>
           <label>
             Article or reporting notes
-            <textarea
+            <textarea data-testid="story-desk-body"
               rows={9}
               value={p.body}
               onChange={(e) => change({ body: e.target.value, checked: false })}
@@ -199,7 +214,7 @@ export default function StoryDesk() {
           </label>
           <label>
             Evidence · one HTTPS link per line
-            <textarea
+            <textarea data-testid="story-desk-source"
               rows={3}
               value={p.source}
               onChange={(e) =>
@@ -209,7 +224,7 @@ export default function StoryDesk() {
           </label>
           <label>
             Recheck after
-            <input
+            <input data-testid="story-desk-date"
               type="date"
               value={p.date}
               onChange={(e) => change({ date: e.target.value, checked: false })}
@@ -217,7 +232,7 @@ export default function StoryDesk() {
           </label>
           <label>
             Visual rights
-            <select
+            <select data-testid="story-desk-rights"
               value={p.rights}
               onChange={(e) =>
                 change({ rights: e.target.value as Pitch["rights"] })
@@ -231,28 +246,28 @@ export default function StoryDesk() {
           </label>
           <label>
             Credit and permission record
-            <input
+            <input data-testid="story-desk-credit"
               value={p.credit}
               onChange={(e) => change({ credit: e.target.value })}
             />
           </label>
           <label>
             Shot list
-            <textarea
+            <textarea data-testid="story-desk-shots"
               rows={3}
               value={p.shots}
               onChange={(e) => change({ shots: e.target.value })}
             />
           </label>
           <label>
-            <input
+            <input data-testid="story-desk-checked"
               type="checkbox"
               checked={p.checked}
               onChange={(e) => change({ checked: e.target.checked })}
             />{" "}
             Facts and dates verified
           </label>
-          <button
+          <button data-testid="story-desk-approval"
             disabled={!ready(p, today)}
             onClick={() => change({ approved: !p.approved })}
           >
@@ -271,7 +286,7 @@ export default function StoryDesk() {
           <h2>Social drafts</h2>
           <label>
             Channel
-            <select
+            <select data-testid="story-desk-channel"
               value={channel}
               onChange={(e) => setChannel(e.target.value as typeof channel)}
             >
@@ -282,7 +297,7 @@ export default function StoryDesk() {
           </label>
           <label>
             Draft copy
-            <textarea
+            <textarea data-testid="story-desk-preview"
               rows={12}
               value={text}
               onChange={(e) =>
@@ -290,7 +305,7 @@ export default function StoryDesk() {
               }
             />
           </label>
-          <button
+          <button data-testid="story-desk-copy"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(text);
@@ -302,7 +317,7 @@ export default function StoryDesk() {
           >
             Copy
           </button>
-          <button
+          <button data-testid="story-desk-reset"
             onClick={() => {
               const edits = { ...p.edits };
               delete edits[channel];
@@ -311,7 +326,7 @@ export default function StoryDesk() {
           >
             Reset this draft
           </button>
-          <p role="status">{status}</p>
+          <p data-testid="story-desk-status" role="status">{status}</p>
           {p.rights === "unverified" && (
             <p>
               Original clip is unverified. Track down the creator before reuse.

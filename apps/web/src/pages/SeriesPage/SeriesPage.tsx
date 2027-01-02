@@ -1,3 +1,4 @@
+import { ScheduleNotice } from "@/components/ScheduleNotice/ScheduleNotice";
 import { useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
@@ -15,8 +16,8 @@ import styles from "./SeriesPage.module.css";
 
 export function SeriesPage() {
   const { seriesId = "" } = useParams({ strict: false });
-  const decodedId = decodeURIComponent(seriesId);
-  const { data, isLoading } = useQuery({
+  const decodedId = seriesId; // The router already decodes path parameters.
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: eventsKeys.series(decodedId),
     queryFn: ({ signal }) => listSeriesEvents(decodedId, signal),
     enabled: Boolean(decodedId)
@@ -37,6 +38,11 @@ export function SeriesPage() {
             ? "All upcoming events and performances at the Big Fresno Fair"
             : "All upcoming dates in this series"}
         </Text>
+        {isError && (
+          <ScheduleNotice noticeId="series-error" retryId="series-retry" onRetry={() => void refetch()}>
+            {rows.length ? "Couldn’t refresh this series. Showing previous dates." : "Couldn’t load this series."}
+          </ScheduleNotice>
+        )}
         {isLoading ? (
           <div className={styles.list} data-testid="series-page-skeleton" aria-busy="true">
             <Skeleton height={32} width="70%" />
@@ -47,6 +53,7 @@ export function SeriesPage() {
           </div>
         ) : (
           <div className={styles.list}>
+            {!isError && rows.length === 0 && <p data-testid="series-empty">No upcoming dates.</p>}
             {rows.map((row) => (
               <SelectableEventRow
                 key={row.id}

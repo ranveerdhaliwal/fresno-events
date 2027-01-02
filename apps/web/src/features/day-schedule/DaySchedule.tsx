@@ -1,3 +1,4 @@
+import { ScheduleNotice } from "@/components/ScheduleNotice/ScheduleNotice";
 import { useEffect, useMemo, useState } from "react";
 
 import { SecHead } from "@/components/SecHead";
@@ -72,10 +73,9 @@ export function DaySchedule({ isoDate, onNavigateEvent }: DayScheduleProps) {
 
   const hasPrevious = rows.length > 0;
   const notice = isError ? (
-    <div className={styles.notice} role="alert" data-testid="day-schedule-error">
+    <ScheduleNotice noticeId="day-schedule-error" retryId="retry-schedule" onRetry={() => void refetch()}>
       {hasPrevious ? "Could not refresh the schedule. Showing previous results." : "Could not load the schedule."}
-      <button type="button" data-testid="retry-schedule" onClick={() => void refetch()}>Retry</button>
-    </div>
+    </ScheduleNotice>
   ) : null;
   if (isError && !hasPrevious) return notice;
 

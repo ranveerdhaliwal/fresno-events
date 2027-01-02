@@ -522,3 +522,9 @@
   border: var(--border-card);
   box-shadow: var(--shadow-xs);
 }
+
+.queueError {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
